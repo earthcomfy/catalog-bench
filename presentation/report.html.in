@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PostgreSQL JSONB vs Relational · Catalog Bench</title>
+    <style id="fonts">
+      /*@@FONTS@@*/
+    </style>
+    <style>
+      /*@@STYLE@@*/
+    </style>
+  </head>
+  <body id="benchmarks" data-runs="@@RUNS@@">
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#benchmarks">@@icon-db@@ Catalog Bench</a>
+        <nav aria-label="Report">
+          <a href="#benchmarks">Benchmarks</a><a href="#storage">Storage</a
+          ><a href="#method">Methodology</a>
+        </nav>
+        <a href="#raw" class="raw">Raw data @@icon-ext@@</a>
+        <details id="export" class="export">
+          <summary>@@icon-download@@ Export chart</summary>
+          <div class="menu">
+            <button type="button" id="current">Current view <span>PNG</span></button>
+            <button type="button" id="social">ID &amp; brand · Run 1 <span>PNG</span></button>
+            <a href="share.svg" download="share.svg">ID &amp; brand · Run 1 <span>SVG</span></a>
+            <a href="matrix.svg" download="matrix.svg">All workloads <span>SVG</span></a>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>PostgreSQL JSONB vs Relational</h1>
+          <p>
+            @@MODE@@@@VERSION@@ <span>·</span> @@POP@@ <span>·</span> 5 schema designs
+            <span>·</span> 1 client
+          </p>
+        </div>
+        @@SWITCH@@
+      </div>
+      <div class="strip">
+        <button type="button" class="back" aria-label="Previous workloads" hidden>
+          @@icon-down@@
+        </button>
+        <div class="tabs" role="group" aria-label="Workload">@@TABS@@</div>
+        <button type="button" class="next" aria-label="More workloads" hidden>@@icon-down@@</button>
+      </div>
+      <div aria-live="polite" id="boards">@@BOARDS@@</div>
+      <div class="panels">
+        <details id="sql">
+          <summary>
+            @@icon-code@@ SQL &amp; query plans <small>5 queries</small>@@icon-down@@
+          </summary>
+          @@SQL@@
+        </details>
+        <details id="timings">
+          <summary>
+            @@icon-timer@@ Trial timings <small>@@TRIALS@@ trials per design</small>@@icon-down@@
+          </summary>
+          <p>
+            Trial medians appear in execution order. The overall median pools every sample. P95 uses
+            nearest rank and requires at least 100 samples.
+          </p>
+          @@TIMINGS@@
+        </details>
+        <details id="method">
+          <summary>
+            @@icon-book@@ Methodology <small>Setup, data and procedure</small>@@icon-down@@
+          </summary>
+          <h3>Setup</h3>
+          <p>
+            One client timed @@COUNT@@ operations on @@POP@@ using @@VERSION@@. Timings include
+            planning, execution and transfer of the result. Writes include synchronous commit. Each
+            run used a fresh cluster. Each write trial used its own copy of the baseline.
+          </p>
+          <h3>Read queries</h3>
+          <p>
+            Plain JSONB stored the product document. Relational used four subtype joins to
+            reconstruct it. Each trial reused the same warmed IDs. Counts return a single number.
+            Each filter block warmed every probe once, then timed the same sequence. Order changed
+            across trials. Indexes and operators both affect performance.
+          </p>
+          <h3>Writes</h3>
+          <p>
+            Inserts read staged JSONB. Updates increment the review count. @@SCOPE@@ Short bursts
+            exclude later maintenance.
+          </p>
+          <h3>Reading the results</h3>
+          <p>
+            Ranks use unrounded pooled medians. Equal times share a rank. The fastest median in each
+            run sets the 100% mark for that workload. A bar at 50% means twice the median latency.
+            This comparison measures a single client and cannot predict concurrent throughput.
+          </p>
+          @@REPLICATION@@
+          <div class="links">
+            <a href="@@REPO@@/README.md">Reproduce</a><a href="@@REPO@@/PROTOCOL.md">Protocol</a
+            ><a href="matrix.svg">All workloads</a>
+          </div>
+        </details>
+        <details id="storage">
+          <summary>@@icon-db@@ Storage <small>Before writes</small>@@icon-down@@</summary>
+          <p>
+            All sizes in MiB. TOAST holds out-of-line data. Index size includes TOAST indexes. The
+            staging table is excluded. Each run’s longest bar is its largest total.
+          </p>
+          @@SWITCH@@ @@STORAGE@@
+        </details>
+        <details id="raw">
+          <summary>
+            @@icon-download@@ Raw data <small>Samples, settings and SQL</small>@@icon-down@@
+          </summary>
+          @@LINKS@@
+          <div class="links"><a href="@@REPO@@/SHA256SUMS">Checksums</a></div>
+        </details>
+      </div>
+      <footer>
+        <details>
+          <summary>Font licenses</summary>
+          <pre>@@LICENSE@@</pre>
+        </details>
+        <a href="#benchmarks">Back to benchmarks</a>
+      </footer>
+    </main>
+    <template id="matrix">@@MATRIX@@</template>
+    <template id="share">@@SHARE@@</template>
+    <script>
+      /*@@SCRIPT@@*/
+    </script>
+  </body>
+</html>

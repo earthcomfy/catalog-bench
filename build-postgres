@@ -1,0 +1,19 @@
+#!/bin/sh
+# Optional fallback for workstations without the pinned server binaries.
+set -eu
+cd "$(dirname "$0")"
+prefix="$PWD/.local-pg"
+test ! -e "$prefix" || {
+  echo "$prefix already exists" >&2
+  exit 1
+}
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+cd "$scratch"
+curl -fLSs 'https://ftp.postgresql.org/pub/source/v17.12/postgresql-17.12.tar.bz2' -o pg.tar.bz2
+echo '9cf136a703d8ee2f83465c43be4e9e8e7930c82b0bfba13be7e2537be769ac55  pg.tar.bz2' | shasum -a 256 -c -
+tar -xjf pg.tar.bz2
+cd postgresql-17.12
+./configure --prefix="$prefix" --without-icu --without-readline
+make -j2
+make install

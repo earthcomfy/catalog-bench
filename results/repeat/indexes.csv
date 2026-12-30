@@ -1,0 +1,23 @@
+design,relation,index,main_bytes,definition
+expr,products,brand_idx,7053312,CREATE INDEX brand_idx ON expr.products USING btree ((((doc ->> 'brand'::text))::integer))
+expr,products,category_idx,6987776,CREATE INDEX category_idx ON expr.products USING btree (((doc ->> 'category'::text)))
+expr,products,price_idx,8765440,CREATE INDEX price_idx ON expr.products USING btree ((((doc ->> 'price'::text))::integer))
+expr,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON expr.products USING btree (id)
+expr,products,warranty_idx,7086080,"CREATE INDEX warranty_idx ON expr.products USING btree (((doc ->> 'category'::text)), (((doc #>> '{attrs,warranty,months}'::text[]))::integer))"
+gin,products,document_idx,93880320,CREATE INDEX document_idx ON gin.products USING gin (doc jsonb_path_ops)
+gin,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON gin.products USING btree (id)
+hybrid,products,brand_idx,7053312,CREATE INDEX brand_idx ON hybrid.products USING btree (brand)
+hybrid,products,category_idx,6987776,CREATE INDEX category_idx ON hybrid.products USING btree (category)
+hybrid,products,price_idx,8765440,CREATE INDEX price_idx ON hybrid.products USING btree (price)
+hybrid,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON hybrid.products USING btree (id)
+hybrid,products,warranty_idx,7086080,"CREATE INDEX warranty_idx ON hybrid.products USING btree (category, (((attrs #>> '{warranty,months}'::text[]))::integer))"
+plain,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON plain.products USING btree (id)
+rel,apparel,apparel_pkey,9502720,CREATE UNIQUE INDEX apparel_pkey ON rel.apparel USING btree (id)
+rel,electronics,electronics_pkey,6324224,CREATE UNIQUE INDEX electronics_pkey ON rel.electronics USING btree (id)
+rel,home,home_pkey,4513792,CREATE UNIQUE INDEX home_pkey ON rel.home USING btree (id)
+rel,products,brand_idx,7053312,CREATE INDEX brand_idx ON rel.products USING btree (brand)
+rel,products,category_idx,6987776,CREATE INDEX category_idx ON rel.products USING btree (category)
+rel,products,price_idx,8765440,CREATE INDEX price_idx ON rel.products USING btree (price)
+rel,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON rel.products USING btree (id)
+rel,products,warranty_idx,7086080,"CREATE INDEX warranty_idx ON rel.products USING btree (category, months)"
+rel,sports,sports_pkey,2203648,CREATE UNIQUE INDEX sports_pkey ON rel.sports USING btree (id)

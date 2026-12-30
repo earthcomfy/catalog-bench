@@ -1,0 +1,7 @@
+target-version = "py313"
+line-length = 100
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "C4", "SIM", "RUF"]
+# Editorial strings use these for ranges, multiplication and possessives.
+allowed-confusables = ["–", "×", "’"]

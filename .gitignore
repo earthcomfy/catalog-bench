@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.DS_Store
+runs/
+.local-pg/
+node_modules/
+.ruff_cache/

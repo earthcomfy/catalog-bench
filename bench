@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+case "${1-}" in
+  full | smoke) mode="$1" ;;
+  *)
+    echo "Usage: ./bench full|smoke [new-output-directory]" >&2
+    exit 2
+    ;;
+esac
+out=${2:-runs/$mode-$(date -u +%Y%m%dT%H%M%SZ)}
+if [ -z "${PG_BIN:-}" ]; then
+  for candidate in "$PWD/.local-pg/bin" /opt/homebrew/opt/postgresql@17/bin /usr/local/opt/postgresql@17/bin /usr/lib/postgresql/17/bin "$(dirname "$(command -v postgres || echo /none/postgres)")"; do
+    if [ -x "$candidate/postgres" ] && "$candidate/postgres" --version | grep -Eq ' 17\.12( |$)'; then
+      PG_BIN="$candidate"
+      break
+    fi
+  done
+fi
+if [ -z "${PG_BIN:-}" ]; then
+  ./build-postgres
+  PG_BIN="$PWD/.local-pg/bin"
+fi
+export PG_BIN
+if [ ! -x .venv/bin/python ]; then "${PYTHON:-python3}" -m venv .venv; fi
+.venv/bin/python -m pip --disable-pip-version-check install -q --only-binary=:all: -r requirements.txt
+.venv/bin/python -u run.py "$mode" "$out"
+.venv/bin/python report.py "$out"
+.venv/bin/python verify.py "$out"

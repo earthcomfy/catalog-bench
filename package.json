@@ -1,0 +1,41 @@
+{
+  "name": "catalog-bench",
+  "private": true,
+  "scripts": {
+    "lint": "ruff check . && ruff format --check . && shellcheck -s sh bench build-postgres && shfmt -ln posix -i 2 -ci -d bench build-postgres && sqlfluff lint storage.sql && prettier --check README.md PROTOCOL.md presentation/edition.css presentation/edition.js presentation/export.mjs presentation/report.html.in eslint.config.mjs package.json && markdownlint-cli2 README.md PROTOCOL.md && eslint presentation/edition.js presentation/export.mjs eslint.config.mjs && stylelint presentation/edition.css && html-validate results/primary/report.html",
+    "png": "node presentation/export.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "html-validate": "11.30.0",
+    "markdownlint-cli2": "0.21.0",
+    "playwright": "1.56.1",
+    "prettier": "3.10.3",
+    "stylelint": "18.3.0",
+    "stylelint-config-standard": "41.1.0"
+  },
+  "stylelint": {
+    "extends": [
+      "stylelint-config-standard"
+    ]
+  },
+  "prettier": {
+    "printWidth": 100,
+    "overrides": [
+      {
+        "files": "*.md",
+        "options": {
+          "proseWrap": "always"
+        }
+      },
+      {
+        "files": "*.html.in",
+        "options": {
+          "parser": "html"
+        }
+      }
+    ]
+  }
+}

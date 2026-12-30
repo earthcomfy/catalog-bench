@@ -1,0 +1,52 @@
+{
+  "expr": {
+    "broad": "SELECT count(*) FROM expr.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "insert": "INSERT INTO expr.products SELECT id, doc FROM public.source WHERE id=%s::bigint RETURNING id",
+    "large_update": "UPDATE expr.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "nested": "SELECT count(*) FROM expr.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "point": "SELECT id, doc::text FROM expr.canonical WHERE id = %s::bigint",
+    "range": "SELECT count(*) FROM expr.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "selective": "SELECT count(*) FROM expr.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer",
+    "update": "UPDATE expr.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id"
+  },
+  "gin": {
+    "broad": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "insert": "INSERT INTO gin.products SELECT id, doc FROM public.source WHERE id=%s::bigint RETURNING id",
+    "large_update": "UPDATE gin.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "nested": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "point": "SELECT id, doc::text FROM gin.canonical WHERE id = %s::bigint",
+    "range": "SELECT count(*) FROM gin.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "selective": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "update": "UPDATE gin.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id"
+  },
+  "hybrid": {
+    "broad": "SELECT count(*) FROM hybrid.products WHERE category = (%s::jsonb->>'category')",
+    "insert": "INSERT INTO hybrid.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',\n    (doc->>'price')::integer, (doc->>'stock')::integer, doc->'attrs' FROM public.source WHERE id=%s::bigint RETURNING id",
+    "large_update": "UPDATE hybrid.products SET attrs = jsonb_set(attrs, '{reviews}', to_jsonb((attrs#>>'{reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "nested": "SELECT count(*) FROM hybrid.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "point": "SELECT id, doc::text FROM hybrid.canonical WHERE id = %s::bigint",
+    "range": "SELECT count(*) FROM hybrid.products WHERE price >= %s::integer AND price < %s::integer",
+    "selective": "SELECT count(*) FROM hybrid.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "update": "UPDATE hybrid.products SET attrs = jsonb_set(attrs, '{reviews}', to_jsonb((attrs#>>'{reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id"
+  },
+  "plain": {
+    "broad": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "insert": "INSERT INTO plain.products SELECT id, doc FROM public.source WHERE id=%s::bigint RETURNING id",
+    "large_update": "UPDATE plain.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "nested": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "point": "SELECT id, doc::text FROM plain.canonical WHERE id = %s::bigint",
+    "range": "SELECT count(*) FROM plain.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "selective": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "update": "UPDATE plain.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id"
+  },
+  "rel": {
+    "broad": "SELECT count(*) FROM rel.products WHERE category = (%s::jsonb->>'category')",
+    "insert": "WITH payload AS MATERIALIZED (SELECT * FROM public.source WHERE id=%s::bigint),\nadd_apparel AS (INSERT INTO rel.apparel SELECT id, (doc#>>'{attrs,size}')::text, (doc#>>'{attrs,fabric}')::text FROM payload\n    WHERE doc->>'category' = 'apparel'),\nadd_electronics AS (INSERT INTO rel.electronics SELECT id, (doc#>>'{attrs,watts}')::integer, (doc#>>'{attrs,connector}')::text FROM payload\n    WHERE doc->>'category' = 'electronics'),\nadd_home AS (INSERT INTO rel.home SELECT id, (doc#>>'{attrs,width_mm}')::integer, (doc#>>'{attrs,finish}')::text FROM payload\n    WHERE doc->>'category' = 'home'),\nadd_sports AS (INSERT INTO rel.sports SELECT id, (doc#>>'{attrs,weight_g}')::integer, (doc#>>'{attrs,activity}')::text FROM payload\n    WHERE doc->>'category' = 'sports')\nINSERT INTO rel.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',\n    (doc->>'price')::integer, (doc->>'stock')::integer,\n    (doc#>>'{attrs,warranty,months}')::integer, (doc#>>'{attrs,reviews}')::integer,\n    doc#>>'{attrs,note}', jsonb_exists(doc->'attrs','note'), doc#>>'{attrs,description}' FROM payload RETURNING id",
+    "large_update": "UPDATE rel.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id",
+    "nested": "SELECT count(*) FROM rel.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "point": "SELECT id, doc::text FROM rel.canonical WHERE id = %s::bigint",
+    "range": "SELECT count(*) FROM rel.products WHERE price >= %s::integer AND price < %s::integer",
+    "selective": "SELECT count(*) FROM rel.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "update": "UPDATE rel.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id"
+  }
+}
