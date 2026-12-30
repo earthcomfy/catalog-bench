@@ -8,6 +8,8 @@ Fetching full JSON by ID and counting products by brand put the same five design
 opposite order by median time. This held in both runs, but in only one of ten matched trial pairs.
 The two fastest brand counts in the first run were nearly tied at 45.1 and 45.2 µs.
 
+![Run 1 median times for ID lookups and brand counts across five schemas](results/primary/share.png)
+
 One PostgreSQL 17.12 client used a million synthetic products. The lookup reused 100 warmed IDs
 across five trials. Plain JSONB returned a prebuilt document. Relational used four subtype joins to
 rebuild the response. The brand query returned a count. These results depend on the requested
