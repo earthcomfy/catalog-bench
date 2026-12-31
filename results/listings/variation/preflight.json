@@ -1,0 +1,12 @@
+{
+  "protocol": "listing-1",
+  "revision": "1caaa9f93d30fd828a81866e7b05fc8309a7137ecd8fa0180c73e73c757ec82d",
+  "rows": 1000000,
+  "run_id": "83d7db30-29b4-4f7a-90ac-c31e65f47d17",
+  "seed": 92717,
+  "slot": 3,
+  "smoke": false,
+  "started": "2026-12-31T08:39:46.353647+00:00",
+  "trace_seed": 82717,
+  "trials": 8
+}

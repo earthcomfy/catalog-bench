@@ -191,14 +191,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</metadata><style>@font-face{font-family:'DM
 <text x="72" y="200" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="36" fill="#dcddde" font-weight="450" letter-spacing="-0.8">1 million synthetic products  ·  8 schema designs  ·  PostgreSQL 17.12  ·  One client</text>
 <text x="72" y="278" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#a5a6aa" font-weight="500" letter-spacing="-0.8">Median latency  ·  Run 1 · e470b57d  /  Run 2 · 05a25162  ·  Lower is faster</text>
 <path d="M72 320H2648" stroke="#363739" stroke-width="2"/>
-<text x="630" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">Relational · 4 joins</text>
+<text x="630" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">Relational · subtypes</text>
 <text x="896" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">Plain JSONB</text>
 <text x="1162" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">JSONB + GIN</text>
 <text x="1428" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">JSONB + expressions</text>
-<text x="1694" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">Hybrid · JSONB count</text>
+<text x="1694" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">Hybrid · JSONB reviews</text>
 <text x="1960" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">Relational · 1 row</text>
 <text x="2226" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">JSONB + typed brand</text>
-<text x="2492" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">Hybrid · typed count</text>
+<text x="2492" y="391" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#dcddde" font-weight="570" letter-spacing="-0.8">Hybrid · typed reviews</text>
 <text x="72" y="391" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="29" fill="#dcddde" font-weight="570" letter-spacing="-0.8">Workload</text>
 <path d="M72 417H2648" stroke="#363739" stroke-width="2"/>
 <text x="72" y="468" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="28" fill="#dcddde" font-weight="500" letter-spacing="-0.8">Full product by ID</text>

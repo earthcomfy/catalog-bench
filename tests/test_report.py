@@ -141,7 +141,11 @@ class PublicationTests(unittest.TestCase):
                     (target / name).unlink()
             before = {p.name: evidence.digest(p) for p in repeat.iterdir() if p.is_file()}
             sustained = shutil.copytree(PRIMARY.parent / "sustained", Path(temp) / "sustained")
-            report.render(primary, repeat, variation, sustained)
+            listing = shutil.copytree(PRIMARY.parent / "listings", Path(temp) / "listings")
+            updates = shutil.copytree(
+                PRIMARY.parent / "review-updates", Path(temp) / "review-updates"
+            )
+            report.render(primary, repeat, variation, sustained, listing, updates)
             self.assertEqual(
                 before, {p.name: evidence.digest(p) for p in repeat.iterdir() if p.is_file()}
             )

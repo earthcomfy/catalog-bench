@@ -3,9 +3,10 @@
 import argparse
 import csv
 import json
+import random
 import re
 from datetime import datetime
-from hashlib import sha256
+from hashlib import md5, sha256
 from pathlib import Path
 from statistics import median
 from uuid import UUID
@@ -17,6 +18,7 @@ import model
 import schedule
 import service
 import startup
+import sustain
 import workloads as w
 
 
@@ -36,6 +38,73 @@ def read(path):
 def rows(path):
     with path.open(newline="") as stream:
         return list(csv.DictReader(stream))
+
+
+def expected_trace(m):
+    """Replay protocol v3 independently, using only the two seeds and catalog size.
+
+    The first note IDs and sampled brands depend on the catalog. Only their
+    generator bytes are needed here. This does not recheck the full data load.
+    """
+    rng = random.Random(m["trace_seed"])
+    n = m["rows"]
+    size, scans = (10, 2) if m["smoke"] else (100, 5)
+
+    def draw(i):
+        return md5(f"{m['seed']}:{i}".encode("ascii"), usedforsecurity=False).digest()
+
+    first = {}
+    for i in range(1, n + 1):
+        note = draw(i)[14]
+        first.setdefault("missing" if note < 154 else "null" if note < 167 else "string", i)
+        if len(first) == 3:
+            break
+    points = [first[state] for state in ("missing", "null", "string")]
+    long_id = 64 * rng.randint(1, n // 64)
+    if long_id not in points:
+        points.append(long_id)
+    while len(points) < size:
+        i = rng.randint(1, n)
+        if i not in points:
+            points.append(i)
+    rng.shuffle(points)
+
+    brands = []
+    for i in rng.sample(range(1, n + 1), 256):
+        b = draw(i)
+        brand = 1 + int.from_bytes(b[1:3], "big") % (16 if b[3] < 51 else 4096)
+        if brand >= 100 and brand not in brands:
+            brands.append(brand)
+        if len(brands) == scans:
+            break
+    lows = rng.sample(range(5000, 10001, 100), scans)
+    ordinary = []
+    while len(ordinary) < size:
+        i = rng.randint(1, n)
+        if i % 64 and i not in ordinary:
+            ordinary.append(i)
+    large = rng.sample(range(64, n + 1, 64), size)
+    categories = ["apparel", "sports", "electronics", "home"]
+    terms = [
+        ("apparel", 60),
+        ("sports", 48),
+        ("electronics", 60),
+        ("home", 48),
+        ("electronics", 48),
+    ]
+    return {
+        "point": [[i] for i in points],
+        "selective": [[json.dumps({"brand": b})] for b in brands],
+        "broad": [[json.dumps({"category": c})] for c in categories[:scans]],
+        "nested": [
+            [json.dumps({"category": c, "attrs": {"warranty": {"months": months}}})]
+            for c, months in terms[:scans]
+        ],
+        "range": [[lo, lo + 100] for lo in lows],
+        "insert": [[i] for i in range(n + 1, n + size + 1)],
+        "update": [[i] for i in ordinary],
+        "large_update": [[i] for i in large],
+    }
 
 
 def validate_schedule(ledger, trace, trials, raw, seed):
@@ -157,6 +226,48 @@ def nodes(root):
         yield from nodes(child)
 
 
+def plan_predicates(root, d, task, sql, params):
+    """Check PG 17.12 verbose custom-plan predicates for these fixed queries.
+
+    Allow filters, index scans and bitmap rechecks, with conjuncts in any
+    order. The protocol's literals contain no parentheses or SQL connectives.
+    """
+    actual = {
+        clause
+        for node in nodes(root)
+        for key in ("Filter", "Index Cond", "Recheck Cond")
+        if key in node
+        for clause in node[key].replace("(", "").replace(")", "").split(" AND ")
+    }
+    if task in (*w.WRITES, "point"):
+        # Relational inserts and full reads can also have subtype conditions.
+        table = "source" if task == "insert" else "products"
+        return f"{table}.id = '{params[0]}'::bigint" in actual
+    document = d in w.DOCUMENTS
+    if task == "range":
+        price = "products.doc ->> 'price'::text::integer" if document else "products.price"
+        return actual == {f"{price} >= {params[0]}", f"{price} < {params[1]}"}
+    facet = json.loads(params[0])
+    if "@>" in sql:
+        # For these facets jsonb prints attrs before category.
+        return actual == {f"products.doc @> '{json.dumps(facet, sort_keys=True)}'::jsonb"}
+    if task == "selective":
+        brand = "products.brand"
+        if document and d != "generated":
+            brand = "products.doc ->> 'brand'::text::integer"
+        return actual == {f"{brand} = {facet['brand']}"}
+    category = "products.doc ->> 'category'::text" if document else "products.category"
+    expected = {f"{category} = '{facet['category']}'::text"}
+    if task == "nested":
+        key = "products.months"
+        if document:
+            key = "products.doc #>> '{attrs,warranty,months}'::text[]::integer"
+        elif d in ("hybrid", "hot"):
+            key = "products.attrs #>> '{warranty,months}'::text[]::integer"
+        expected.add(f"{key} = {facet['attrs']['warranty']['months']}")
+    return actual == expected
+
+
 def plans(folder, m, queries, controls, trace, checks):
     index = read(folder / "plan-index.json")
     names = set()
@@ -186,6 +297,7 @@ def plans(folder, m, queries, controls, trace, checks):
         if d == "rel" and t in ("insert", "point"):
             expected.update((d, cat) for cat in model.SUBTYPES)
         require(targets == expected, f"plan target {name} {targets}")
+        require(plan_predicates(root, d, t, sql, spec["params"]), f"plan predicate {name}")
         if t in w.WRITES:
             require(root["Operation"] == ("Insert" if t == "insert" else "Update"), name)
         elif t != "point":
@@ -303,11 +415,7 @@ def validated(folder):
     require(digest(folder / "traces.json") == m["checksums"]["traces"], "trace digest")
     trace = read(folder / "traces.json")
     tasks = set(w.READS + w.WRITES)
-    require(set(trace) == tasks, "missing trace")
-    for task in tasks:
-        sizes = (10, 100) if task in (*w.WRITES, "point") else (2, 4 if task == "broad" else 5)
-        require(len(set(map(tuple, trace[task]))) == len(trace[task]), "duplicate parameter")
-        require(len(trace[task]) == sizes[int(not smoke)], f"trace length {task}")
+    require(evidence.identity(trace) == evidence.identity(expected_trace(m)), "seeded trace")
     require(set(checks["reads"]) == designs, "missing read checks")
     for d in designs:
         require(checks["reads"][d] == checks["reads"]["rel"], f"read mismatch {d}")
@@ -393,7 +501,10 @@ def distinct(paths):
     data = [read(p / "manifest.json") for p in paths]
     for key in ("run_id", "started"):
         require(len({m[key] for m in data}) == len(paths), f"duplicate {key}")
-    require(len({m["artifacts"]["samples.csv"] for m in data}) == len(paths), "duplicate stream")
+    # validate_schedule already fixes the order. Ignore formatting and inter-call
+    # gaps so reserializing an identical sequence of latencies cannot count twice.
+    streams = {tuple(int(r["ns"]) for r in rows(p / "samples.csv")) for p in paths}
+    require(len(streams) == len(paths), "duplicate stream")
     for k in [
         "revision",
         "rows",
@@ -449,13 +560,43 @@ def compare(first, second, output=None):
     return changes
 
 
+def maintenance(folder):
+    """Check that the two phases describe one continuing database per arm."""
+    m = sustain.validate(folder)
+    for result in m["arms"]:
+        last = result["warm"]["after"]
+        first = result["measured"]["before"]
+        for key in ("updates", "hot", "new_page", "vacuum_count", "analyze_count"):
+            require(first[key] == last[key], "maintenance reset")
+        for key in ("wal", "autovacuum_count", "autoanalyze_count"):
+            require(first[key] >= last[key], "maintenance counter discontinuity")
+        for phase in ("warm", "measured"):
+            window = result[phase]
+            require(window["before"]["wal"] > 0 and window["wal_bytes"] > 0, "maintenance WAL")
+            if window["summary"]["elapsed_ns"] >= 1_000_000_000:
+                require(window["samples"], "missing maintenance observations")
+            for snap in [window["before"], *window["samples"], window["after"]]:
+                require(
+                    0 <= snap["hot"] + snap["new_page"] <= snap["updates"], "maintenance update mix"
+                )
+                require(snap["autovacuum_count"] <= snap["updates"], "maintenance cycles")
+    return m
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("first", type=Path)
     cli.add_argument("second", type=Path, nargs="?")
     cli.add_argument("--csv", type=Path)
+    cli.add_argument(
+        "--maintenance",
+        action="store_true",
+        help="Verify the separate background maintenance experiment",
+    )
     args = cli.parse_args()
-    if args.second:
+    if args.maintenance:
+        print("Verified", maintenance(args.first)["run_id"])
+    elif args.second:
         compare(args.first, args.second, args.csv)
     else:
         print(len(validate(args.first)), "cells verified")

@@ -1,14 +1,14 @@
 """Names and query semantics shared by the report and figures."""
 
 DESIGNS = {
-    "rel": ("Relational · 4 joins", "Rebuilds the product with four subtype joins"),
+    "rel": ("Relational · subtypes", "Rebuilds the product with four subtype joins"),
     "plain": ("Plain JSONB", "Stored document · primary key only"),
     "gin": ("JSONB + GIN", "Whole-document GIN index"),
     "expr": ("JSONB + expressions", "Four B-tree indexes on JSONB expressions"),
-    "hybrid": ("Hybrid · JSONB count", "Typed fields · review count in JSONB attributes"),
+    "hybrid": ("Hybrid · JSONB reviews", "Typed fields · review count in JSONB attributes"),
     "flat": ("Relational · 1 row", "One typed row per product · no joins"),
     "generated": ("JSONB + typed brand", "Indexed generated integer brand + 3 expression indexes"),
-    "hot": ("Hybrid · typed count", "JSONB attributes · review count in an integer column"),
+    "hot": ("Hybrid · typed reviews", "JSONB attributes · review count in an integer column"),
 }
 
 WORKLOADS = {

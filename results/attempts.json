@@ -1,5 +1,5 @@
 {
-  "scope": "Three successive smoke pilots, three full builds, and one separate scaled maintenance diagnostic. Only full builds contribute to the core comparisons.",
+  "scope": "Core builds, maintenance diagnostic, ordered-page study and matched review increments. Smoke entries are pilot runs and do not enter any reported estimates. The studies are separate.",
   "attempts": [
     {
       "label": "smoke1",
@@ -89,6 +89,95 @@
       "run_id": "749fae33-6ca6-496d-9207-16d9fda7e5a1",
       "revision": "e9f2f2b57d4ca623ba196eb444be47c13843c2e5df8155522378907927646f6e",
       "seal": "0c821683dcaf9a5e51ae10e42dc9a31db8fbec1053a9d4bc2393c5725c79f2c8"
+    },
+    {
+      "label": "listings/pilot1",
+      "status": "complete",
+      "started": "2026-12-31T08:27:24.498582+00:00",
+      "finished": "2026-12-31T08:27:32.335103+00:00",
+      "run_id": "1176e694-93eb-472f-9203-6a5b3e345b65",
+      "rows": 10000,
+      "trials": 2,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "972cac845dc02cda3b3456c4ea1966982074280d164707456a61f4051ada2d05",
+      "seal": "60db8a49748e29392b722f00134c062f67d81d35e292b513be639dd6990bd58b"
+    },
+    {
+      "label": "listings/pilot2",
+      "status": "complete",
+      "started": "2026-12-31T08:28:05.607952+00:00",
+      "finished": "2026-12-31T08:28:15.371810+00:00",
+      "run_id": "2232f2de-5eec-43ef-bd5c-03e15c4c5b03",
+      "rows": 10000,
+      "trials": 2,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "4e354dc3b50e613387f1cbc85ffb7d4db7e44e83f79e7beaae70d7dab8fe0bb2",
+      "seal": "3c346e422f7260d81406cf5d5141a3fe8e5ac5dfbc40513a04bf719bd91887d2"
+    },
+    {
+      "label": "listings/pilot3",
+      "status": "complete",
+      "started": "2026-12-31T08:28:31.373471+00:00",
+      "finished": "2026-12-31T08:28:40.786156+00:00",
+      "run_id": "dbad2d57-0e79-4d52-aafa-8cc6548d2cc3",
+      "rows": 10000,
+      "trials": 2,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "1caaa9f93d30fd828a81866e7b05fc8309a7137ecd8fa0180c73e73c757ec82d",
+      "seal": "43996c8fa8b8227febe65d6f200e163e6f9cbfceedf57854b0d5026345cafb60"
+    },
+    {
+      "label": "review-updates",
+      "status": "complete",
+      "rows": 4096,
+      "seed": 48371,
+      "run_id": "44963032-28d2-4f7c-9139-d5cd5fe72290",
+      "started": "2026-12-31T08:30:44.582374+00:00",
+      "finished": "2026-12-31T08:30:54.502851+00:00",
+      "seal": "053ea1c67ac0b92cb54e6791e5fa30a158673ff02dbe07281f33db2a8e0a21c3",
+      "preflight": "11ae86a5ee307a3ae18347a7e061252008cfec44a6a43b930fbc341135c968bc"
+    },
+    {
+      "label": "listings/primary",
+      "status": "complete",
+      "started": "2026-12-31T08:30:57.081955+00:00",
+      "finished": "2026-12-31T08:34:57.701389+00:00",
+      "run_id": "798b0ff8-7afa-4fe6-b0b6-99f65b21557e",
+      "rows": 1000000,
+      "trials": 8,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "1caaa9f93d30fd828a81866e7b05fc8309a7137ecd8fa0180c73e73c757ec82d",
+      "seal": "eec0fe94496bf36f19ecf64eca598f1d0ab6145b3dff2e7a4b4f39e61817e235"
+    },
+    {
+      "label": "listings/repeat",
+      "status": "complete",
+      "started": "2026-12-31T08:34:58.276132+00:00",
+      "finished": "2026-12-31T08:39:45.716112+00:00",
+      "run_id": "dbdbcc89-ebf0-45f9-a189-0896596fd295",
+      "rows": 1000000,
+      "trials": 8,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "1caaa9f93d30fd828a81866e7b05fc8309a7137ecd8fa0180c73e73c757ec82d",
+      "seal": "10d0d417fe42e780b240d17205e1cc12c2030f494f5748d983a42753f4c371f8"
+    },
+    {
+      "label": "listings/variation",
+      "status": "complete",
+      "started": "2026-12-31T08:39:46.353647+00:00",
+      "finished": "2026-12-31T08:51:33.726635+00:00",
+      "run_id": "83d7db30-29b4-4f7a-90ac-c31e65f47d17",
+      "rows": 1000000,
+      "trials": 8,
+      "seed": 92717,
+      "trace_seed": 82717,
+      "revision": "1caaa9f93d30fd828a81866e7b05fc8309a7137ecd8fa0180c73e73c757ec82d",
+      "seal": "95f36f0e31edd80b9ec66b85859b3cfd2b624166a2ed17086c10f1bba0125ed9"
     }
   ]
 }

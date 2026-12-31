@@ -195,7 +195,7 @@ def run_label(run, index):
     return f"Run {index + 1} · {run['meta']['run_id'][:8]}"
 
 
-def share_chart(run):
+def share_chart(run, repeat=None):
     fig = chart_figure(run, "PostgreSQL JSONB vs Relational")
     fig.bars(run, "point", 223, "Full product by ID")
     fig.bars(run, "selective", 718, "Count by brand")
@@ -213,7 +213,16 @@ def share_chart(run):
     fig.text(
         56, 1413, "One relational layout rebuilt that product with four joins.", 34, "#b7b9bc", 440
     )
-    fig.text(56, 1460, "Close rankings can change from trial to trial.", 34, TEXT)
+    note = "Brand counts used no joins. Small gaps can reverse."
+    if repeat:
+
+        def leaders(data):
+            values = {d: median_us(data, d, "selective") for d in DESIGNS}
+            return {d for d, x in values.items() if x == min(values.values())}
+
+        if leaders(run) != leaders(repeat):
+            note = "No joins for counts. The brand leader changed in Run 2."
+    fig.text(56, 1460, note, 34, TEXT)
     return fig.svg()
 
 

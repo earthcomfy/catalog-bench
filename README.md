@@ -14,6 +14,10 @@ runs or select Compare. Expand the tables for SQL, plans, trial medians, storage
 concurrency tests. The charts and typefaces work offline. Keep the results directories together for
 evidence links.
 
+[Ordered pages](#why-an-ordered-page-can-be-slow) ·
+[Matched updates](#why-the-location-of-the-review-count-matters) ·
+[Reproduction](#run-the-benchmark)
+
 ## What held up across builds
 
 Each ratio divides the first layout’s median time by the second’s. A ratio of 2× means the second
@@ -38,7 +42,9 @@ establishing statistical significance.
 
 - **Response shape matters.** One local client fetched the same complete JSON text for 100 warmed
   IDs. The four-join layout reconstructed the response. A single typed row narrowed the gap. A
-  listing that needs just ID, title and price does different work.
+  lookup that fetched just ID, title and price took about 24–25 µs for both the subtype layout and
+  plain JSONB in the two matched diagnostic runs. Neither needed a join for that projection or for
+  brand counts.
 - **The main brand test is narrow.** It uses five brands per build, all with IDs ≥ 100. Plain and
   GIN run the same containment predicate. The
   [generated brand plan](results/primary/plans/generated-selective.json) counts directly from an
@@ -53,6 +59,74 @@ establishing statistical significance.
   typed-counter hybrid led the two closed-loop repeats and came last with changed seeds. The paced
   runs enabled autovacuum but recorded no product-table autovacuum completions during the bursts.
   Explicit vacuum followed each burst. These tests cannot establish long-term capacity.
+
+The category counts also show why a single median can mislead. With identical containment
+predicates, GIN took 7–21% longer than plain JSONB for apparel, the largest category. For sports,
+the smallest, it took 28–45% less time. These ranges span the three builds. See the per-category
+medians in the report’s SQL and query plans section.
+
+## Why an ordered page can be slow
+
+In the original [first build](results/primary/controls-study.json) and
+[repeat](results/repeat/controls-study.json), the same GIN query returned the same 20 listings for
+brand 3620. Median latency jumped from **198 µs to 15.4 ms**. There were only three timed calls per
+build. Separate replays showed a bitmap scan and sort in the first build. In the repeat PostgreSQL
+walked the primary key in ID order and filtered out 109,872 rows. Those replays cannot identify the
+plan for each timed call.
+
+### Testing the index and the query together
+
+A [follow-up](listings.py) rebuilt the million products three times. For each page the client
+requested ID, title and price, ordered by ID with a limit of 20. The table shows medians in µs for
+the two matched builds, separated by a slash. Pages cover five low-frequency brands. Total storage
+includes indexes and uses the first build.
+
+| Layout                          |             Page µs | Full JSON by ID µs | Staged insert µs |   MiB |
+| ------------------------------- | ------------------: | -----------------: | ---------------: | ----: |
+| Plain JSONB                     | 18,534.9 / 17,697.5 |        31.9 / 31.4 |      82.1 / 84.0 | 500.1 |
+| JSONB + GIN                     |       185.0 / 183.5 |        32.0 / 27.8 |      83.6 / 86.9 | 589.6 |
+| GIN + ordered B-tree            |         50.7 / 48.9 |        32.1 / 28.9 |    310.3 / 320.3 | 619.7 |
+| JSONB + ordered B-tree          |         47.0 / 47.4 |        32.5 / 27.3 |    304.0 / 304.7 | 530.2 |
+| Typed · brand                   |        100.4 / 97.6 |        50.5 / 50.2 |    447.5 / 511.6 | 321.4 |
+| Typed · brand + stored response |         91.1 / 99.9 |        34.0 / 31.3 |    479.7 / 538.4 | 767.3 |
+| Typed · ordered                 |         44.7 / 44.5 |        50.9 / 49.0 |    495.6 / 569.1 | 344.8 |
+| Typed · covering                |         42.1 / 42.2 |        50.9 / 51.6 |    531.3 / 526.7 | 375.5 |
+
+- **The ordered key helped when the query used it.** Plain JSONB and GIN used containment. The
+  ordered document layouts used scalar equality with a B-tree on the integer brand expression and
+  ID. Keeping GIN alongside it cost about 90 MiB more than the ordered index alone. Both ordered
+  document layouts paid higher median insert costs than GIN alone in these short bursts.
+- **The same table produced different plans.** We ran `ANALYZE` 12 times per build on unchanged data
+  and replayed the five rare pages after each sample. On the table with both indexes, forced generic
+  containment plans scanned the primary key in all 180 replays. Scalar equality used the ordered
+  index in all 180 generic and 180 custom replays. With GIN alone and custom plans, six of 180
+  rare-page replays used the primary key. In those six samples the histogram contained one interior
+  entry for the brand and PostgreSQL estimated 5,025 matches. With zero interior hits it
+  estimated 100. These replays share the same tables and statistics samples.
+- **Storing a second copy traded space for lookup time.** A trigger rebuilt the JSONB response on
+  each insert and update. The copy brought full lookups close to plain JSONB and more than doubled
+  the typed table’s footprint. The ordered typed layout replaced its brand index with (brand, ID).
+  The covering variant also stored title and price.
+
+The [offline report](results/primary/report.html#listings) includes the changed-seed build, popular
+brand, trial ranges, write costs and replay details. The third build also faced heavier host load.
+Separate evidence files contain its [timings and plans](results/listings/variation/evidence.json.gz)
+and those for the [first](results/listings/primary/evidence.json.gz) and
+[second](results/listings/repeat/evidence.json.gz) builds. Compare layouts within a build.
+
+## Why the location of the review count matters
+
+The [matched update test](results/review-updates/review_updates.json) changed only description
+length, review storage, fillfactor and the warranty index. Both hybrids incremented the same 256
+product IDs on fresh 4,096-row tables. The second pass reversed the configuration order.
+
+With 5,120-byte descriptions, fillfactor 80 and no warranty index, **both layouts made all 256
+updates on the same heap pages using HOT**. Even then the JSONB counter inserted 768 new TOAST
+chunks per pass. The typed counter inserted none. Median latency was 137 and 136 µs for JSONB versus
+72 and 75 µs for typed reviews. Short descriptions at the same settings narrowed the gap to a few
+microseconds. Adding the warranty expression index prevented HOT updates to the JSONB attributes.
+See [the full comparison](results/primary/report.html#length) for page moves, HOT, WAL and latency.
+These small tables had no explicit checkpoint before the updates.
 
 ## What happened during background maintenance
 
@@ -79,7 +153,9 @@ Python 3.13 can check the saved data without installing dependencies or running 
 
 ```sh
 python3 -B -m unittest -v
-python3 -B sustain.py verify results/sustained
+python3 -B verify.py --maintenance results/sustained
+python3 -B verify_listings.py results/listings
+python3 -B review_updates.py verify results/review-updates
 shasum -a 256 -c SHA256SUMS
 ```
 
@@ -123,13 +199,21 @@ python3 verify.py runs/a runs/b --csv runs/changes.csv
 python3 report.py runs/a runs/b --variation runs/c
 ```
 
-For the separate background maintenance diagnostic, use the same environment after running
-`./bench`. Set `PG_BIN` to the directory containing PostgreSQL 17.12. The optional `pgstattuple` and
-`pg_visibility` extensions supply pending-list and visibility observations. The minimal source build
-below omits these extensions.
+For the separate experiments, use the same environment after running `./bench`. Set `PG_BIN` to the
+directory containing PostgreSQL 17.12. The optional `pgstattuple` and `pg_visibility` extensions
+supply pending-list and visibility observations. The minimal source build below omits these
+extensions.
 
 ```sh
-PG_BIN=/absolute/path/to/bin .venv/bin/python -B sustain.py run runs/maintenance
+export PG_BIN=/absolute/path/to/bin
+.venv/bin/python -B sustain.py run runs/maintenance
+.venv/bin/python -B review_updates.py run runs/review-updates
+.venv/bin/python -B listings.py full runs/listings/primary 1
+.venv/bin/python -B listings.py full runs/listings/repeat 2
+.venv/bin/python -B listings.py full runs/listings/variation 3
+python3 -B verify_listings.py runs/listings
+python3 -B report.py runs/a runs/b --variation runs/c --sustained runs/maintenance \
+  --listings runs/listings --updates runs/review-updates
 ```
 
 ### PostgreSQL setup
@@ -170,7 +254,8 @@ Regenerate the reports and SVGs from the saved data.
 
 ```sh
 python3 -B report.py results/primary results/repeat \
-  --variation results/variation --sustained results/sustained
+  --variation results/variation --sustained results/sustained \
+  --listings results/listings --updates results/review-updates
 ```
 
 With Chrome installed, `npm run png` renders the [social SVG](results/primary/share.svg) locally.

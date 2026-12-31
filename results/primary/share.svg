@@ -205,25 +205,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</metadata><style>@font-face{font-family:'DM
 <text x="56" y="494" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">JSONB + expressions</text>
 <rect x="451" y="468" width="427" height="28" fill="#242527" rx="4"/><rect data-design="expr" x="451" y="468" width="383.8036581" height="28" fill="#84878a" rx="4"/>
 <text x="1143" y="494" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="36" fill="#dcddde" font-weight="500" letter-spacing="-1.6">29.2 µs</text>
-<text x="56" y="544" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Hybrid · typed count</text>
+<text x="56" y="544" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Hybrid · typed reviews</text>
 <rect x="451" y="518" width="427" height="28" fill="#242527" rx="4"/><rect data-design="hot" x="451" y="518" width="321.7107363" height="28" fill="#84878a" rx="4"/>
 <text x="1143" y="544" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="36" fill="#dcddde" font-weight="500" letter-spacing="-1.6">34.9 µs</text>
-<text x="56" y="594" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Hybrid · JSONB count</text>
+<text x="56" y="594" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Hybrid · JSONB reviews</text>
 <rect x="451" y="568" width="427" height="28" fill="#242527" rx="4"/><rect data-design="hybrid" x="451" y="568" width="320.7502000" height="28" fill="#84878a" rx="4"/>
 <text x="1143" y="594" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="36" fill="#dcddde" font-weight="500" letter-spacing="-1.6">35.0 µs</text>
 <text x="56" y="644" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Relational · 1 row</text>
 <rect x="451" y="618" width="427" height="28" fill="#242527" rx="4"/><rect data-design="flat" x="451" y="618" width="242.6223404" height="28" fill="#84878a" rx="4"/>
 <text x="1143" y="644" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="36" fill="#dcddde" font-weight="500" letter-spacing="-1.6">46.3 µs</text>
-<text x="56" y="694" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Relational · 4 joins</text>
+<text x="56" y="694" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Relational · subtypes</text>
 <rect x="451" y="668" width="427" height="28" fill="#242527" rx="4"/><rect data-design="rel" x="451" y="668" width="108.7947377" height="28" fill="#84878a" rx="4"/>
 <text x="1143" y="694" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="36" fill="#dcddde" font-weight="500" letter-spacing="-1.6">103.2 µs</text>
 <path d="M56 719H1144" stroke="#363739" stroke-width="2"/>
 <text x="56" y="778" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="45" fill="#f1f1f2" font-weight="630" letter-spacing="-1.55">Count by brand</text>
 <text x="1143" y="776" text-anchor="end" font-family="DM Sans, Arial, sans-serif" font-size="32" fill="#a5a6aa" font-weight="500" letter-spacing="-0.45">Median time</text>
-<text x="56" y="839" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#f1f1f2" font-weight="620" letter-spacing="-0.95">Hybrid · typed count</text>
+<text x="56" y="839" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#f1f1f2" font-weight="620" letter-spacing="-0.95">Hybrid · typed reviews</text>
 <rect x="451" y="813" width="427" height="28" fill="#242527" rx="4"/><rect data-design="hot" x="451" y="813" width="427.0000000" height="28" fill="#f28a64" rx="4"/>
 <text x="1143" y="839" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="36" fill="#ff9872" font-weight="500" letter-spacing="-1.6">35.5 µs</text>
-<text x="56" y="889" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Relational · 4 joins</text>
+<text x="56" y="889" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Relational · subtypes</text>
 <rect x="451" y="863" width="427" height="28" fill="#242527" rx="4"/><rect data-design="rel" x="451" y="863" width="416.7109142" height="28" fill="#84878a" rx="4"/>
 <text x="1143" y="889" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="36" fill="#dcddde" font-weight="500" letter-spacing="-1.6">36.3 µs</text>
 <text x="56" y="939" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">JSONB + typed brand</text>
@@ -232,7 +232,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</metadata><style>@font-face{font-family:'DM
 <text x="56" y="989" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Relational · 1 row</text>
 <rect x="451" y="963" width="427" height="28" fill="#242527" rx="4"/><rect data-design="flat" x="451" y="963" width="392.6240778" height="28" fill="#84878a" rx="4"/>
 <text x="1143" y="989" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="36" fill="#dcddde" font-weight="500" letter-spacing="-1.6">38.6 µs</text>
-<text x="56" y="1039" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Hybrid · JSONB count</text>
+<text x="56" y="1039" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">Hybrid · JSONB reviews</text>
 <rect x="451" y="1013" width="427" height="28" fill="#242527" rx="4"/><rect data-design="hybrid" x="451" y="1013" width="359.7786755" height="28" fill="#84878a" rx="4"/>
 <text x="1143" y="1039" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="36" fill="#dcddde" font-weight="500" letter-spacing="-1.6">42.1 µs</text>
 <text x="56" y="1089" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="35" fill="#dcddde" font-weight="485" letter-spacing="-0.95">JSONB + expressions</text>
@@ -250,4 +250,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</metadata><style>@font-face{font-family:'DM
 <text x="56" y="1311" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#dcddde" font-weight="500" letter-spacing="-0.8">Only 5 low-frequency brands · 188–217 matches per brand</text>
 <text x="56" y="1367" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#b7b9bc" font-weight="440" letter-spacing="-0.8">By ID, plain JSONB returned a prebuilt document.</text>
 <text x="56" y="1413" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#b7b9bc" font-weight="440" letter-spacing="-0.8">One relational layout rebuilt that product with four joins.</text>
-<text x="56" y="1460" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#dcddde" font-weight="500" letter-spacing="-0.8">Close rankings can change from trial to trial.</text></svg>
+<text x="56" y="1460" text-anchor="start" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#dcddde" font-weight="500" letter-spacing="-0.8">No joins for counts. The brand leader changed in Run 2.</text></svg>

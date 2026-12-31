@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import gzip
 import json
 import os
 from collections import defaultdict
@@ -10,9 +11,11 @@ from pathlib import Path
 from statistics import median
 from urllib.parse import quote
 
-import sustain
+import review_updates
 import verify
+import verify_listings
 from presentation import DESIGNS, ICONS, WORKLOADS
+from presentation import listing_tables as lt
 from presentation.figures import (
     fonts,
     matrix_chart,
@@ -332,7 +335,38 @@ def replication(runs):
     if all(reversed_order(r) for r in runs):
         count, n = reversal_count(runs)
         note += f" Full product lookups and brand counts ranked the designs in reverse order by pooled median in both runs. The reversal held in {count} of {n} trial pairs matched by trial number."
-    return f"<h3>Across runs</h3><p>{note} Load and cache state can affect timings.</p>"
+    rows = []
+    for task, a, b, label in [
+        ("point", "rel", "plain", "Full lookup · subtypes / plain JSONB"),
+        ("point", "flat", "plain", "Full lookup · one row / plain JSONB"),
+        ("selective", "plain", "gin", "Brand count · plain JSONB / GIN"),
+        ("selective", "expr", "generated", "Brand count · expression / generated"),
+        ("update", "hybrid", "hot", "Review · JSONB / typed"),
+        ("large_update", "hybrid", "hot", "Long product · JSONB / typed"),
+    ]:
+        ratios = []
+        wins = []
+        clear = []
+        for run in runs:
+            x, y = mid(run, a, task), mid(run, b, task)
+            ratios.append(x / y)
+            clear.append(abs(x - y) > max(1, 0.05 * min(x, y)))
+            n = len(run["trace"][task])
+            count = sum(
+                run["probe_us"][a, task, i] > run["probe_us"][b, task, i] for i in range(1, n + 1)
+            )
+            wins.append(f"{count}/{n}")
+        passed = all(clear) and (ratios[0] - 1) * (ratios[1] - 1) > 0
+        rows.append((label, *(f"{v:,.2f}×" for v in ratios), *wins, "Yes" if passed else "No"))
+    return (
+        f"<h3>Across runs</h3><p>{note} Load and cache state can affect timings.</p>"
+        + table(
+            "Main contrasts and consistency by input",
+            ["First / second", "Run 1", "Run 2", "Inputs · 1", "Inputs · 2", "Clears threshold"],
+            rows,
+        )
+        + "<p>Ratios above one favor the second design. Input counts show how often it had a lower median on the same ID or brand across trials. Threshold requires the same pooled direction and a gap above both 5% of the faster median and 1 µs in both runs. Repeated inputs are correlated.</p>"
+    )
 
 
 def table(title, columns, rows):
@@ -446,6 +480,34 @@ def write_experiments(run):
     return "".join(panels)
 
 
+def split_updates(run):
+    """Compare two request populations in the same closed-loop burst."""
+    durations = defaultdict(list)
+    with gzip.open(run["path"] / "service.csv.gz", "rt", newline="") as stream:
+        for record in csv.DictReader(stream):
+            if record["operation"] == "update":
+                durations[record["design"], record["id"]].append(int(record["elapsed_ns"]))
+    rows = []
+    for d, (name, _) in DESIGNS.items():
+        by_key = {key: times for (layout, key), times in durations.items() if layout == d}
+        shared = max(by_key, key=lambda k: len(by_key[k]))
+        hot = by_key.pop(shared)
+        other = [x for times in by_key.values() for x in times]
+        if len(hot) != len(other):
+            raise ValueError("Shared key mix")
+
+        def summary(values):
+            ordered = sorted(values)
+            return [micros(ordered[(p * len(ordered) - 1) // 100] / 1000) for p in (50, 99)]
+
+        rows.append((name, *summary(hot), *summary(other)))
+    return table(
+        "Closed-loop review increments by target",
+        ["Design", "Shared P50", "Shared P99", "Random P50", "Random P99"],
+        rows,
+    )
+
+
 def service_panel(run):
     sections = []
     for mode in ("service", "paced"):
@@ -488,6 +550,11 @@ def service_panel(run):
                 "<p>Lag measures delay before a scheduled call starts. End-to-end time includes that delay. Late calls started at least one client interval behind schedule. Autovacuums count recorded completions on the products table during the burst.</p>"
             )
         sections.append(table(f"{load} · observed throughput and call times", heads, rows))
+        if not paced:
+            sections.append(split_updates(run))
+            sections.append(
+                "<p>All clients incremented one shared row for half the updates. Other increments sampled random IDs. The shared row can be both heavily contended and frequently cached. These data cannot separate those effects.</p>"
+            )
         gin = study["designs"]["gin"]
         sections.append(
             f"<p>After the burst, explicit GIN cleanup processed {gin['clean_pages']:,} pending pages in {micros(gin['clean_ns'] / 1000)}. VACUUM on that table took {micros(gin['vacuum_ns'] / 1000)}. Both fall outside the measured window.</p>"
@@ -600,6 +667,14 @@ def diagnostics(run):
         "<p>Plain JSONB gained a document GIN index. The existing GIN design stayed unchanged. Other layouts gained a connector B-tree. Sizes cover each new index’s main fork.</p>"
     )
     rows = []
+    plans = {b["variant"]: b["plan"]["Plan"] for b in data["blocks"] if b["study"] == "coverage"}
+
+    def access(key):
+        node = next(p for p in verify.nodes(plans[key]) if p.get("Relation Name") == "products")
+        return node["Node Type"] + (
+            f" · {node['Heap Fetches']} heap fetches" if "Heap Fetches" in node else ""
+        )
+
     for state in ("clean", "dirty", "vacuumed"):
         visibility = data["visibility"][state]
         visible = visibility["all_visible"]
@@ -609,6 +684,8 @@ def diagnostics(run):
                 f"{visible / visibility['pages']:.1%}" if visible is not None else "—",
                 *(
                     blocks["coverage", "generated", f"{state}:{key}:{flag}"]
+                    + " · "
+                    + access(f"{state}:{key}:{flag}")
                     for key in ("column", "expression")
                     for flag in ("on", "off")
                 ),
@@ -658,8 +735,117 @@ def _base(folder, target):
     return escape(quote(os.path.relpath(folder, target))) + "/"
 
 
+def page_evidence(run):
+    entry = next(b for b in run["study"]["blocks"] if b["study"] == "page" and b["design"] == "gin")
+    root = entry["plan"]["Plan"]
+    scan = next(a for a in verify.nodes(root) if a.get("Relation Name") == "products")
+    return (
+        json.loads(entry["probes"][0][0])["brand"],
+        entry["sha256"],
+        entry["median_x2_ns"] / 2000,
+        lt.path(entry["plan"]),
+        scan["Plan Rows"],
+        scan.get("Rows Removed by Filter", 0),
+    )
+
+
+def listing_panel(folder, target, runs):
+    data = verify_listings.series(folder)
+    if len(runs) != 3 or any(r is None for r in runs):
+        raise ValueError("Supply both core runs and the seed variation for listings")
+    for item, run in zip(data, runs, strict=True):
+        verify_listings.compare_core(run["path"], item)
+    first, second = map(page_evidence, runs[:2])
+    if first[:2] != second[:2]:
+        raise ValueError("Different GIN page responses")
+    base = _base(folder, target)
+    rows = []
+    for i, (_, _, us, index, estimate, filtered) in enumerate((first, second), 1):
+        rows.append((f"Run {i}", micros(us), index, f"{estimate:,}", f"{filtered:,}"))
+    chunks = [
+        '<details id="listings"><summary>'
+        + icon("db")
+        + "Ordered pages and stored responses <small>Separate million-product builds</small>"
+        + icon("down")
+        + "</summary>",
+        f"<p>The same GIN query returned the same first 20 listings for brand {first[0]}. The two medians differed by a factor of {max(first[2], second[2]) / min(first[2], second[2]):.1f}. Each came from only three calls. Separate plan replays show a possible explanation. They do not identify the plan for an individual timed call.</p>",
+        table(
+            "Original page diagnostic",
+            ["Build", "Median", "Replay index", "Scan estimate", "Rows filtered out"],
+            rows,
+        ),
+        "<p>The follow-up returned ID, title and price in ID order with a limit of 20. Both GIN and plain JSONB use containment. The ordered document layouts compare an extracted integer against a B-tree on brand and ID. The typed layouts keep the other three indexes. The ordered key replaces their brand-only index. The covering version also stores title and price.</p>",
+        "<p>The stored response is an extra JSONB copy on the typed row. A trigger rebuilds it on every insert or update. All layouts serve identical full JSON. Each new build used eight trials with matching inputs. Rare pages cover five low-frequency brands. Brand 1 is measured separately.</p>",
+        "<p>¹ Index sizes count user index main forks and exclude TOAST indexes. Totals include all table and index forks. Setup ran in fixed order. Write timings cover short bursts on fresh copies. Cluster WAL includes full-page images.</p>",
+        "<p>After timing, each statistics cycle ran ANALYZE on two unchanged tables. The mixed table has both GIN and an ordered B-tree. A custom plan uses each parameter value. A generic plan is shared. Each prepared statement received a warm pass, a timed pass and a separate plan replay. Interior hits count sampled histogram entries with that brand, excluding endpoints. The count estimate refers to the scan below the aggregate. Page replays can stop early.</p>",
+    ]
+    for i, (name, item) in enumerate(zip(lt.SLOTS, data, strict=True)):
+        title = ("Matched build 1", "Matched build 2", "Different seeds")[i]
+        chunks.append(
+            f"<h3>{title}</h3><p>Catalog seed {item['seed']} · Trace seed {item['trace_seed']} · One-minute host load at start and finish {item['load']['load'][0]:.1f} and {item['end_load']['load'][0]:.1f}. Host conditions also varied.</p>"
+        )
+        chunks.append(lt.listing_tables(item, table, micros))
+        chunks.append(lt.sampling_tables(item, table, micros))
+        chunks.append(
+            f'<div class="links"><a href="{base}{name}/evidence.json.gz">Samples, SQL, plans and histograms</a><a href="{base}{name}/preflight.json">Configuration</a></div>'
+        )
+    return "".join(chunks) + "</details>"
+
+
+def matched_updates(folder, target):
+    data = review_updates.validate(folder)
+    base = _base(folder, target)
+    rows = []
+    cells = defaultdict(list)
+    for r in data["arms"]:
+        cells[r["length"], r["fillfactor"], r["warranty"], r["design"]].append(r)
+    for (n, f, w, d), arms in sorted(cells.items()):
+
+        def pair(key, scale=1, arms=arms):
+            return " / ".join(f"{r[key] / scale:,.2f}" if scale != 1 else str(r[key]) for r in arms)
+
+        rows.append(
+            (
+                "Typed" if d == "hot" else "JSONB",
+                n,
+                f,
+                "Yes" if w else "No",
+                " / ".join(micros(r["median_us"]) for r in arms),
+                pair("hot_updated"),
+                pair("new_page"),
+                pair("toast_inserted"),
+                pair("wal_bytes", 1024 * len(data["ids"])),
+            )
+        )
+    return (
+        '<details id="length"><summary>'
+        + icon("timer")
+        + "Matched review increments <small>Separate 4,096-product test</small>"
+        + icon("down")
+        + "</summary>"
+        "<p>Both hybrids incremented the same 256 IDs in the same order. Only description length, review storage, fillfactor and the warranty index varied. The second pass reversed the order of the 16 fresh tables. Each cell gives pass one / pass two. The warranty expression indexes a path in the JSONB attributes. Lower fillfactor reserves more room on each heap page.</p>"
+        "<p>HOT counts heap-only updates. TOAST counts new out-of-line chunks. WAL measures cluster log bytes per increment. These compact tables had no explicit checkpoint before measurement. Compare within this study only.</p>"
+        + table(
+            "Two passes per configuration",
+            [
+                "Reviews",
+                "Bytes",
+                "Fillfactor",
+                "Warranty index",
+                "Median",
+                "HOT / 256",
+                "Page moves",
+                "TOAST chunks",
+                "WAL KiB",
+            ],
+            rows,
+        )
+        + f'<div class="links"><a href="{base}review_updates.json">Raw timings and counters</a><a href="{base}preflight.json">Protocol and configuration</a></div></details>'
+    )
+
+
 def maintenance_panel(folder, target):
-    data = sustain.validate(folder)
+    data = verify.maintenance(folder)
     base = _base(folder, target)
     rows = []
     for i, arm in enumerate(data["arms"], 1):
@@ -680,7 +866,7 @@ def maintenance_panel(folder, target):
         '<details id="maintenance"><summary>Background maintenance <small>Separate 50,000-product test</small>'
         + icon("down")
         + "</summary>"
-        "<p>Two clients warmed each clone with 10,000 calls combined. Two new clients then made 160,000 calls on that same live database. Every 20 calls included eight full reads from a reserved pool, two five-ID lists and ten review increments. Five increments targeted one shared row. No query searched via GIN.</p>"
+        "<p>Two clients warmed each clone with 10,000 calls combined. Two new clients then made 160,000 calls on that same live database. Each client’s batches of 20 calls included eight full reads from a reserved pool, two five-ID lists and ten review increments. Five increments targeted one shared row. No query searched via GIN.</p>"
         "<p>Autovacuum used a one-second launcher interval and a 5% vacuum scale factor. GIN kept its normal 4 MiB limit. Only GIN had pending-list sampling. WAL covers the cluster. Short observation windows cannot establish equilibrium or explain individual latency spikes.</p>"
         + table(
             "Measured window after warmup",
@@ -691,7 +877,7 @@ def maintenance_panel(folder, target):
     )
 
 
-def render(run, repeat=None, variation=None, sustained=None):
+def render(run, repeat=None, variation=None, sustained=None, listings=None, updates=None):
     """Validate all inputs before publishing anything. Never write into a repeat."""
 
     def folder(item):
@@ -715,6 +901,10 @@ def render(run, repeat=None, variation=None, sustained=None):
     second = load(folder(repeat)) if repeat is not None else None
     separate = load(folder(variation)) if variation is not None else None
     panel = maintenance_panel(Path(sustained), primary) if sustained else ""
+    if listings:
+        panel += listing_panel(Path(listings), primary, [first, second, separate])
+    if updates:
+        panel += matched_updates(Path(updates), primary)
     if separate:
         _render(separate, seed_study=True)
     _render(first, second, separate, maintenance=panel)
@@ -793,7 +983,7 @@ def _render(run, repeat=None, variation=None, seed_study=False, maintenance=""):
         )
     if repeat:
         parts["BOARDS"] += "".join(ranking(runs, w, 0) for w in WORKLOADS)
-    share = share_chart(run)
+    share = share_chart(run, repeat)
     parts["SHARE"] = escape(share)
     matrix = matrix_chart(runs)
     parts["MATRIX"] = escape(matrix)
@@ -821,5 +1011,7 @@ if __name__ == "__main__":
     cli.add_argument("repeat", type=Path, nargs="?")
     cli.add_argument("--variation", type=Path, help="Additional run with different seeds")
     cli.add_argument("--sustained", type=Path, help="Separate background maintenance study")
+    cli.add_argument("--listings", type=Path, help="Folder with three separate ordered-page builds")
+    cli.add_argument("--updates", type=Path, help="Matched review updates")
     args = cli.parse_args()
-    render(args.run, args.repeat, args.variation, args.sustained)
+    render(args.run, args.repeat, args.variation, args.sustained, args.listings, args.updates)

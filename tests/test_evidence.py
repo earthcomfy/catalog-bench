@@ -113,11 +113,25 @@ class EvidenceTests(unittest.TestCase):
                 verify.validate(folder)
 
     def test_background_maintenance_evidence(self):
-        import sustain
-
-        data = sustain.validate(RESULTS / "sustained")
+        data = verify.maintenance(RESULTS / "sustained")
         self.assertEqual(len(data["arms"]), 4)
         self.assertTrue(all(b["measured"]["autovacuums"] > 0 for b in data["arms"]))
+
+    def test_maintenance_continuity(self):
+        for issue in ("wal", "samples"):
+            path = self.scratch(RESULTS / "sustained")
+            m = verify.read(path / "manifest.json")
+            del m["seal"]
+            measured = m["arms"][0]["measured"]
+            if issue == "wal":
+                measured["before"]["wal"] = 1
+                measured["wal_bytes"] = measured["after"]["wal"] - 1
+            else:
+                measured["samples"] = []
+            m["seal"] = evidence.identity(m)
+            (path / "manifest.json").write_text(json.dumps(m))
+            with self.subTest(issue=issue), self.assertRaisesRegex(ValueError, "maintenance"):
+                verify.maintenance(path)
 
     def test_saved_runs_reproduce_comparison(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -140,6 +154,25 @@ class EvidenceTests(unittest.TestCase):
         reseal(other, "samples.csv", "summary.csv")
         with self.assertRaisesRegex(ValueError, "duplicate stream"):
             verify.compare(PRIMARY, other)
+
+    def test_duplicate_latencies_survive_csv_and_gap_changes(self):
+        other = self.scratch(REPEAT)
+        path = other / "samples.csv"
+        records = verify.rows(PRIMARY / path.name)
+        for change_gap in (False, True):
+            if change_gap:
+                records[0]["gap_ns"] = str(int(records[0]["gap_ns"]) + 1)
+            with path.open("w", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=records[0], quoting=csv.QUOTE_ALL)
+                writer.writeheader()
+                writer.writerows(records)
+            reseal(other, path.name)
+            self.assertNotEqual(verify.digest(path), verify.digest(PRIMARY / path.name))
+            with (
+                self.subTest(change_gap=change_gap),
+                self.assertRaisesRegex(ValueError, "duplicate stream"),
+            ):
+                verify.distinct((PRIMARY, other))
 
     def test_csv_output_cannot_alias_input(self):
         first, second = self.scratch(), self.scratch(REPEAT)
@@ -194,6 +227,26 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "trace digest"):
             verify.validate(folder)
 
+    def test_seeded_trace_even_with_refreshed_checksums(self):
+        folder = self.scratch()
+        path = folder / "traces.json"
+        manifest = folder / "manifest.json"
+        for task in ("large_update", "update", "point", "range", "insert", "selective"):
+            trace = verify.read(PRIMARY / path.name)
+            probes = trace[task]
+            if task == "large_update":
+                probes[1:] = trace["update"][1:]
+            else:
+                # Preserve all domains, lengths, first probes and uniqueness.
+                probes[-1], probes[-2] = probes[-2], probes[-1]
+            path.write_text(json.dumps(trace))
+            meta = verify.read(manifest)
+            meta["checksums"]["traces"] = verify.digest(path)
+            manifest.write_text(json.dumps(meta))
+            reseal(folder, path.name)
+            with self.subTest(task=task), self.assertRaisesRegex(ValueError, "seeded trace"):
+                verify.validate(folder)
+
     def test_altered_settings_are_rejected_after_resealing(self):
         folder = self.scratch()
         settings = verify.read(folder / "settings.json")
@@ -229,3 +282,21 @@ class EvidenceTests(unittest.TestCase):
         reseal(folder, "plan-index.json")
         with self.assertRaisesRegex(ValueError, "plan binding"):
             verify.validate(folder)
+
+    def test_same_relation_plan_swaps_after_reindexing(self):
+        for a, b in (
+            ("gin-selective", "gin-selective-control"),
+            ("expr-nested", "expr-nested-control"),
+            ("plain-broad", "plain-broad-control"),
+            ("flat-update", "flat-large_update"),
+        ):
+            folder = self.scratch()
+            index = verify.read(folder / "plan-index.json")
+            names = [f"plans/{stem}.json" for stem in (a, b)]
+            for name, other in zip(names, reversed(names), strict=True):
+                shutil.copyfile(PRIMARY / other, folder / name)
+                index[name]["sha256"] = verify.digest(folder / name)
+            (folder / "plan-index.json").write_text(json.dumps(index))
+            reseal(folder, *names, "plan-index.json")
+            with self.subTest(plan=a), self.assertRaisesRegex(ValueError, "plan predicate"):
+                verify.validate(folder)
