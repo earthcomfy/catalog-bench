@@ -1,11 +1,11 @@
 [
   {
-    "Execution Time": 2.195,
+    "Execution Time": 1.282,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 2.187,
-      "Actual Total Time": 2.189,
+      "Actual Startup Time": 1.276,
+      "Actual Total Time": 1.277,
       "Alias": "products",
       "Async Capable": false,
       "Local Dirtied Blocks": 0,
@@ -16,6 +16,9 @@
       "Local Written Blocks": 0,
       "Node Type": "ModifyTable",
       "Operation": "Update",
+      "Output": [
+        "id"
+      ],
       "Parallel Aware": false,
       "Plan Rows": 1,
       "Plan Width": 38,
@@ -23,11 +26,11 @@
         {
           "Actual Loops": 1,
           "Actual Rows": 1,
-          "Actual Startup Time": 0.209,
-          "Actual Total Time": 0.21,
+          "Actual Startup Time": 0.193,
+          "Actual Total Time": 0.194,
           "Alias": "products",
           "Async Capable": false,
-          "Index Cond": "(id = '267584'::bigint)",
+          "Index Cond": "(products.id = '267584'::bigint)",
           "Index Name": "products_pkey",
           "Local Dirtied Blocks": 0,
           "Local Hit Blocks": 0,
@@ -36,6 +39,10 @@
           "Local Read Blocks": 0,
           "Local Written Blocks": 0,
           "Node Type": "Index Scan",
+          "Output": [
+            "jsonb_set(doc, '{attrs,reviews}'::text[], to_jsonb((((doc #>> '{attrs,reviews}'::text[]))::integer + 1)), false)",
+            "ctid"
+          ],
           "Parallel Aware": false,
           "Parent Relationship": "Outer",
           "Plan Rows": 1,
@@ -43,9 +50,10 @@
           "Relation Name": "products",
           "Rows Removed by Index Recheck": 0,
           "Scan Direction": "Forward",
+          "Schema": "expr",
           "Shared Dirtied Blocks": 0,
           "Shared Hit Blocks": 7,
-          "Shared I/O Read Time": 0.188,
+          "Shared I/O Read Time": 0.181,
           "Shared I/O Write Time": 0.0,
           "Shared Read Blocks": 3,
           "Shared Written Blocks": 0,
@@ -61,11 +69,12 @@
         }
       ],
       "Relation Name": "products",
+      "Schema": "expr",
       "Shared Dirtied Blocks": 10,
-      "Shared Hit Blocks": 38,
-      "Shared I/O Read Time": 1.181,
-      "Shared I/O Write Time": 0.411,
-      "Shared Read Blocks": 13,
+      "Shared Hit Blocks": 39,
+      "Shared I/O Read Time": 0.751,
+      "Shared I/O Write Time": 0.315,
+      "Shared Read Blocks": 12,
       "Shared Written Blocks": 1,
       "Startup Cost": 0.42,
       "Temp I/O Read Time": 0.0,
@@ -73,7 +82,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0,
       "Total Cost": 8.46,
-      "WAL Bytes": 75338,
+      "WAL Bytes": 75339,
       "WAL FPI": 9,
       "WAL Records": 16
     },
@@ -95,7 +104,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.015,
+    "Planning Time": 0.013,
     "Triggers": []
   }
 ]

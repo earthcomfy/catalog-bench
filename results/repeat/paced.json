@@ -1,0 +1,2727 @@
+{
+  "config": {
+    "autovacuum": true,
+    "brand_param": "{\"brand\": 3620}",
+    "clients": 2,
+    "gin_limit_artificially_lowered": false,
+    "gin_limit_kb": 4096,
+    "mode": "paced",
+    "order": [
+      "hot",
+      "gin",
+      "flat",
+      "hybrid",
+      "expr",
+      "plain",
+      "rel",
+      "generated"
+    ],
+    "per_client": 2000,
+    "rows": 1000000,
+    "seed": 48371,
+    "short_burst": true,
+    "target_ops_s": 2000
+  },
+  "designs": {
+    "expr": {
+      "after": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 554885120,
+        "dead_tuples": 2000,
+        "hot": 0,
+        "new_page": 994,
+        "updates": 2000,
+        "vacuum_count": 1,
+        "wal": 5195737048
+      },
+      "before": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 554295296,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 0,
+        "updates": 0,
+        "vacuum_count": 1,
+        "wal": 5170681360
+      },
+      "checked": 1000,
+      "churned": {
+        "count": 188,
+        "ns": 17357042
+      },
+      "final": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 554885120,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 994,
+        "updates": 2000,
+        "vacuum_count": 2,
+        "wal": 5204972792
+      },
+      "pending_samples": [],
+      "rows": 1000000,
+      "sha256": "7b83b37a06b9e7f0b56b9fd35afad945795652dbb4290c9ba735c1ea45b15097",
+      "summary": {
+        "by_operation": {
+          "five": {
+            "calls": 400,
+            "max_ns": 626459,
+            "p50_ns": 111666,
+            "p95_ns": 252000,
+            "p99_ns": 397458
+          },
+          "point": {
+            "calls": 1600,
+            "max_ns": 2547167,
+            "p50_ns": 113958,
+            "p95_ns": 376000,
+            "p99_ns": 644917
+          },
+          "update": {
+            "calls": 2000,
+            "max_ns": 4594375,
+            "p50_ns": 334500,
+            "p95_ns": 797375,
+            "p99_ns": 1440792
+          }
+        },
+        "calls": 4000,
+        "elapsed_ns": 1999648625,
+        "errors": 0,
+        "intervals": [
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 626459,
+                "p50_ns": 158209,
+                "p95_ns": 328542,
+                "p99_ns": 578250
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 2547167,
+                "p50_ns": 233417,
+                "p95_ns": 568583,
+                "p99_ns": 943333
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 4594375,
+                "p50_ns": 420209,
+                "p95_ns": 1238708,
+                "p99_ns": 2262708
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499871875,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 3749250,
+              "p50_ns": 164417,
+              "p95_ns": 627667,
+              "p99_ns": 1989042
+            },
+            "late_one_period": 35,
+            "max_ns": 4594375,
+            "ops_s": 2000.513,
+            "p50_ns": 238916,
+            "p95_ns": 901167,
+            "p99_ns": 1840041,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 4748125,
+              "p50_ns": 404000,
+              "p95_ns": 1622917,
+              "p99_ns": 2986667
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 300125,
+                "p50_ns": 70459,
+                "p95_ns": 207958,
+                "p99_ns": 247083
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 644917,
+                "p50_ns": 144792,
+                "p95_ns": 312458,
+                "p99_ns": 477875
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1455666,
+                "p50_ns": 297542,
+                "p95_ns": 728333,
+                "p99_ns": 987125
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499707875,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 597000,
+              "p50_ns": 169667,
+              "p95_ns": 214917,
+              "p99_ns": 228875
+            },
+            "late_one_period": 0,
+            "max_ns": 1455666,
+            "ops_s": 2001.169,
+            "p50_ns": 170708,
+            "p95_ns": 650167,
+            "p99_ns": 903667,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1595375,
+              "p50_ns": 336250,
+              "p95_ns": 814542,
+              "p99_ns": 1078667
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 392500,
+                "p50_ns": 75250,
+                "p95_ns": 225791,
+                "p99_ns": 339459
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 529625,
+                "p50_ns": 77917,
+                "p95_ns": 323583,
+                "p99_ns": 417000
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1143000,
+                "p50_ns": 318042,
+                "p95_ns": 686791,
+                "p99_ns": 860750
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 500370500,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 339959,
+              "p50_ns": 168959,
+              "p95_ns": 215709,
+              "p99_ns": 232459
+            },
+            "late_one_period": 0,
+            "max_ns": 1143000,
+            "ops_s": 1998.519,
+            "p50_ns": 175250,
+            "p95_ns": 628667,
+            "p99_ns": 796375,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1337750,
+              "p50_ns": 340959,
+              "p95_ns": 801750,
+              "p99_ns": 942459
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 422625,
+                "p50_ns": 101625,
+                "p95_ns": 241041,
+                "p99_ns": 262084
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 650750,
+                "p50_ns": 90792,
+                "p95_ns": 302584,
+                "p99_ns": 349750
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1664375,
+                "p50_ns": 348000,
+                "p95_ns": 720292,
+                "p99_ns": 952500
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499698375,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 820750,
+              "p50_ns": 164792,
+              "p95_ns": 215417,
+              "p99_ns": 229459
+            },
+            "late_one_period": 0,
+            "max_ns": 1664375,
+            "ops_s": 2001.207,
+            "p50_ns": 216792,
+            "p95_ns": 667916,
+            "p99_ns": 828166,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1816542,
+              "p50_ns": 368042,
+              "p95_ns": 838917,
+              "p99_ns": 1017750
+            }
+          }
+        ],
+        "lag": {
+          "calls": 4000,
+          "max_ns": 3749250,
+          "p50_ns": 167625,
+          "p95_ns": 219625,
+          "p99_ns": 880250
+        },
+        "late_one_period": 35,
+        "max_ns": 4594375,
+        "ops_s": 2000.351,
+        "p50_ns": 198333,
+        "p95_ns": 688125,
+        "p99_ns": 1118542,
+        "scheduled_to_finish": {
+          "calls": 4000,
+          "max_ns": 4748125,
+          "p50_ns": 355417,
+          "p95_ns": 894375,
+          "p99_ns": 1878417
+        }
+      },
+      "vacuum_ns": 266941375,
+      "vacuumed": {
+        "count": 188,
+        "ns": 334209
+      },
+      "wal_bytes": 25055688
+    },
+    "flat": {
+      "after": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 337264640,
+        "dead_tuples": 1006,
+        "hot": 1022,
+        "new_page": 978,
+        "updates": 2000,
+        "vacuum_count": 1,
+        "wal": 5127019512
+      },
+      "before": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 337051648,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 0,
+        "updates": 0,
+        "vacuum_count": 1,
+        "wal": 5103438480
+      },
+      "checked": 1000,
+      "churned": {
+        "count": 188,
+        "ns": 524333
+      },
+      "final": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 337264640,
+        "dead_tuples": 0,
+        "hot": 1022,
+        "new_page": 978,
+        "updates": 2000,
+        "vacuum_count": 2,
+        "wal": 5136480264
+      },
+      "pending_samples": [],
+      "rows": 1000000,
+      "sha256": "7b83b37a06b9e7f0b56b9fd35afad945795652dbb4290c9ba735c1ea45b15097",
+      "summary": {
+        "by_operation": {
+          "five": {
+            "calls": 400,
+            "max_ns": 458000,
+            "p50_ns": 116417,
+            "p95_ns": 253208,
+            "p99_ns": 394625
+          },
+          "point": {
+            "calls": 1600,
+            "max_ns": 1690958,
+            "p50_ns": 163875,
+            "p95_ns": 370000,
+            "p99_ns": 586542
+          },
+          "update": {
+            "calls": 2000,
+            "max_ns": 2075917,
+            "p50_ns": 284667,
+            "p95_ns": 706417,
+            "p99_ns": 906125
+          }
+        },
+        "calls": 4000,
+        "elapsed_ns": 1999675917,
+        "errors": 0,
+        "intervals": [
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 430917,
+                "p50_ns": 156542,
+                "p95_ns": 234375,
+                "p99_ns": 414792
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1690958,
+                "p50_ns": 243500,
+                "p95_ns": 365167,
+                "p99_ns": 658666
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 2075917,
+                "p50_ns": 284667,
+                "p95_ns": 649041,
+                "p99_ns": 950625
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499786458,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 1321208,
+              "p50_ns": 161958,
+              "p95_ns": 212833,
+              "p99_ns": 230000
+            },
+            "late_one_period": 1,
+            "max_ns": 2075917,
+            "ops_s": 2000.855,
+            "p50_ns": 227125,
+            "p95_ns": 604584,
+            "p99_ns": 906125,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 2319125,
+              "p50_ns": 367417,
+              "p95_ns": 766042,
+              "p99_ns": 1121000
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 458000,
+                "p50_ns": 86167,
+                "p95_ns": 253208,
+                "p99_ns": 432084
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 772833,
+                "p50_ns": 170583,
+                "p95_ns": 346750,
+                "p99_ns": 429709
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1062708,
+                "p50_ns": 253375,
+                "p95_ns": 691041,
+                "p99_ns": 858166
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499802375,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 228458,
+              "p50_ns": 169833,
+              "p95_ns": 207875,
+              "p99_ns": 220833
+            },
+            "late_one_period": 0,
+            "max_ns": 1062708,
+            "ops_s": 2000.791,
+            "p50_ns": 178250,
+            "p95_ns": 617750,
+            "p99_ns": 784333,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1164125,
+              "p50_ns": 339750,
+              "p95_ns": 789792,
+              "p99_ns": 933333
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 394625,
+                "p50_ns": 105375,
+                "p95_ns": 248375,
+                "p99_ns": 278292
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1320041,
+                "p50_ns": 146291,
+                "p95_ns": 386375,
+                "p99_ns": 586542
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1717875,
+                "p50_ns": 301250,
+                "p95_ns": 731625,
+                "p99_ns": 988375
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 500366042,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 901667,
+              "p50_ns": 167417,
+              "p95_ns": 205250,
+              "p99_ns": 221000
+            },
+            "late_one_period": 0,
+            "max_ns": 1717875,
+            "ops_s": 1998.537,
+            "p50_ns": 185792,
+            "p95_ns": 663458,
+            "p99_ns": 862750,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1899708,
+              "p50_ns": 355500,
+              "p95_ns": 818250,
+              "p99_ns": 1071750
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 392541,
+                "p50_ns": 102334,
+                "p95_ns": 270375,
+                "p99_ns": 338958
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 603875,
+                "p50_ns": 133875,
+                "p95_ns": 355000,
+                "p99_ns": 414666
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1239250,
+                "p50_ns": 302500,
+                "p95_ns": 705542,
+                "p99_ns": 874875
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499721042,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 908625,
+              "p50_ns": 170625,
+              "p95_ns": 208500,
+              "p99_ns": 225417
+            },
+            "late_one_period": 0,
+            "max_ns": 1239250,
+            "ops_s": 2001.116,
+            "p50_ns": 170792,
+            "p95_ns": 644292,
+            "p99_ns": 799500,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1351375,
+              "p50_ns": 340667,
+              "p95_ns": 794417,
+              "p99_ns": 956500
+            }
+          }
+        ],
+        "lag": {
+          "calls": 4000,
+          "max_ns": 1321208,
+          "p50_ns": 167500,
+          "p95_ns": 209042,
+          "p99_ns": 223083
+        },
+        "late_one_period": 1,
+        "max_ns": 2075917,
+        "ops_s": 2000.324,
+        "p50_ns": 184875,
+        "p95_ns": 631584,
+        "p99_ns": 841375,
+        "scheduled_to_finish": {
+          "calls": 4000,
+          "max_ns": 2319125,
+          "p50_ns": 349375,
+          "p95_ns": 795542,
+          "p99_ns": 1015167
+        }
+      },
+      "vacuum_ns": 254387459,
+      "vacuumed": {
+        "count": 188,
+        "ns": 177458
+      },
+      "wal_bytes": 23581032
+    },
+    "generated": {
+      "after": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 558907392,
+        "dead_tuples": 2000,
+        "hot": 0,
+        "new_page": 994,
+        "updates": 2000,
+        "vacuum_count": 1,
+        "wal": 5278573256
+      },
+      "before": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 558301184,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 0,
+        "updates": 0,
+        "vacuum_count": 1,
+        "wal": 5253465456
+      },
+      "checked": 1000,
+      "churned": {
+        "count": 188,
+        "ns": 439875
+      },
+      "final": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 558907392,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 994,
+        "updates": 2000,
+        "vacuum_count": 2,
+        "wal": 5287853840
+      },
+      "pending_samples": [],
+      "rows": 1000000,
+      "sha256": "7b83b37a06b9e7f0b56b9fd35afad945795652dbb4290c9ba735c1ea45b15097",
+      "summary": {
+        "by_operation": {
+          "five": {
+            "calls": 400,
+            "max_ns": 431542,
+            "p50_ns": 112291,
+            "p95_ns": 278625,
+            "p99_ns": 406292
+          },
+          "point": {
+            "calls": 1600,
+            "max_ns": 2458125,
+            "p50_ns": 128583,
+            "p95_ns": 339333,
+            "p99_ns": 612375
+          },
+          "update": {
+            "calls": 2000,
+            "max_ns": 6225667,
+            "p50_ns": 340542,
+            "p95_ns": 812125,
+            "p99_ns": 2113666
+          }
+        },
+        "calls": 4000,
+        "elapsed_ns": 1999639583,
+        "errors": 0,
+        "intervals": [
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 408250,
+                "p50_ns": 164416,
+                "p95_ns": 225875,
+                "p99_ns": 406292
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1359833,
+                "p50_ns": 227541,
+                "p95_ns": 362375,
+                "p99_ns": 630000
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 6225667,
+                "p50_ns": 370709,
+                "p95_ns": 873083,
+                "p99_ns": 3290833
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499834000,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 7872750,
+              "p50_ns": 164000,
+              "p95_ns": 235333,
+              "p99_ns": 3708917
+            },
+            "late_one_period": 36,
+            "max_ns": 6225667,
+            "ops_s": 2000.664,
+            "p50_ns": 218375,
+            "p95_ns": 693500,
+            "p99_ns": 1462917,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 8870875,
+              "p50_ns": 374333,
+              "p95_ns": 1188542,
+              "p99_ns": 4706208
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 431542,
+                "p50_ns": 69292,
+                "p95_ns": 293542,
+                "p99_ns": 421917
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 2458125,
+                "p50_ns": 144958,
+                "p95_ns": 444584,
+                "p99_ns": 719792
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 3500958,
+                "p50_ns": 324792,
+                "p95_ns": 1000791,
+                "p99_ns": 1757167
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499799167,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 2611083,
+              "p50_ns": 169875,
+              "p95_ns": 225750,
+              "p99_ns": 752458
+            },
+            "late_one_period": 8,
+            "max_ns": 3500958,
+            "ops_s": 2000.804,
+            "p50_ns": 170875,
+            "p95_ns": 729625,
+            "p99_ns": 1290167,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 3609958,
+              "p50_ns": 343458,
+              "p95_ns": 949958,
+              "p99_ns": 1750375
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 409500,
+                "p50_ns": 90458,
+                "p95_ns": 268417,
+                "p99_ns": 324917
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 814791,
+                "p50_ns": 88459,
+                "p95_ns": 332000,
+                "p99_ns": 431084
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 2226000,
+                "p50_ns": 325709,
+                "p95_ns": 680334,
+                "p99_ns": 895084
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 500452250,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 1427583,
+              "p50_ns": 165500,
+              "p95_ns": 216125,
+              "p99_ns": 233042
+            },
+            "late_one_period": 1,
+            "max_ns": 2226000,
+            "ops_s": 1998.193,
+            "p50_ns": 195208,
+            "p95_ns": 622667,
+            "p99_ns": 813167,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 2425833,
+              "p50_ns": 351375,
+              "p95_ns": 792167,
+              "p99_ns": 993542
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 389417,
+                "p50_ns": 93959,
+                "p95_ns": 267041,
+                "p99_ns": 349542
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 436250,
+                "p50_ns": 84750,
+                "p95_ns": 312292,
+                "p99_ns": 363583
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 5547625,
+                "p50_ns": 344792,
+                "p95_ns": 812125,
+                "p99_ns": 2865209
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499554166,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 5186125,
+              "p50_ns": 170000,
+              "p95_ns": 231625,
+              "p99_ns": 2547542
+            },
+            "late_one_period": 31,
+            "max_ns": 5547625,
+            "ops_s": 2001.785,
+            "p50_ns": 196833,
+            "p95_ns": 663250,
+            "p99_ns": 1721125,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 6183375,
+              "p50_ns": 360042,
+              "p95_ns": 1134917,
+              "p99_ns": 3545375
+            }
+          }
+        ],
+        "lag": {
+          "calls": 4000,
+          "max_ns": 7872750,
+          "p50_ns": 167500,
+          "p95_ns": 224208,
+          "p99_ns": 2107208
+        },
+        "late_one_period": 76,
+        "max_ns": 6225667,
+        "ops_s": 2000.36,
+        "p50_ns": 196542,
+        "p95_ns": 673416,
+        "p99_ns": 1262875,
+        "scheduled_to_finish": {
+          "calls": 4000,
+          "max_ns": 8870875,
+          "p50_ns": 355708,
+          "p95_ns": 926917,
+          "p99_ns": 3106125
+        }
+      },
+      "vacuum_ns": 289325084,
+      "vacuumed": {
+        "count": 188,
+        "ns": 264334
+      },
+      "wal_bytes": 25107800
+    },
+    "gin": {
+      "after": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 619225088,
+        "dead_tuples": 2000,
+        "hot": 0,
+        "new_page": 990,
+        "pending": [
+          52,
+          2000
+        ],
+        "updates": 2000,
+        "vacuum_count": 1,
+        "wal": 5062280120
+      },
+      "before": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 618283008,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 0,
+        "pending": [
+          0,
+          0
+        ],
+        "updates": 0,
+        "vacuum_count": 1,
+        "wal": 5046311960
+      },
+      "checked": 1000,
+      "churned": {
+        "count": 188,
+        "ns": 21447875
+      },
+      "clean_ns": 167313000,
+      "clean_pages": 52,
+      "cleaned": {
+        "count": 188,
+        "ns": 380125
+      },
+      "final": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 619274240,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 990,
+        "pending": [
+          0,
+          0
+        ],
+        "updates": 2000,
+        "vacuum_count": 2,
+        "wal": 5103438480
+      },
+      "pending_samples": [
+        [
+          27957083,
+          1,
+          28
+        ],
+        [
+          54623500,
+          2,
+          55
+        ],
+        [
+          81691333,
+          3,
+          81
+        ],
+        [
+          107162958,
+          3,
+          107
+        ],
+        [
+          134214917,
+          4,
+          135
+        ],
+        [
+          159839167,
+          5,
+          160
+        ],
+        [
+          185161167,
+          5,
+          189
+        ],
+        [
+          211579833,
+          6,
+          211
+        ],
+        [
+          241667042,
+          7,
+          242
+        ],
+        [
+          271763292,
+          7,
+          273
+        ],
+        [
+          300743250,
+          8,
+          301
+        ],
+        [
+          328651833,
+          9,
+          329
+        ],
+        [
+          353745292,
+          9,
+          353
+        ],
+        [
+          383595750,
+          10,
+          382
+        ],
+        [
+          409652292,
+          12,
+          410
+        ],
+        [
+          438636667,
+          13,
+          438
+        ],
+        [
+          465948583,
+          13,
+          469
+        ],
+        [
+          495622792,
+          14,
+          497
+        ],
+        [
+          525712458,
+          15,
+          526
+        ],
+        [
+          552220375,
+          15,
+          552
+        ],
+        [
+          580230417,
+          16,
+          580
+        ],
+        [
+          606232750,
+          17,
+          607
+        ],
+        [
+          634903792,
+          17,
+          634
+        ],
+        [
+          660122125,
+          18,
+          660
+        ],
+        [
+          688653208,
+          19,
+          688
+        ],
+        [
+          718165292,
+          20,
+          716
+        ],
+        [
+          745724250,
+          20,
+          745
+        ],
+        [
+          775810917,
+          21,
+          774
+        ],
+        [
+          804739042,
+          22,
+          804
+        ],
+        [
+          834696458,
+          23,
+          835
+        ],
+        [
+          862701000,
+          23,
+          864
+        ],
+        [
+          892015250,
+          24,
+          891
+        ],
+        [
+          917991500,
+          25,
+          918
+        ],
+        [
+          947366333,
+          25,
+          948
+        ],
+        [
+          976143667,
+          26,
+          976
+        ],
+        [
+          1006283875,
+          27,
+          1005
+        ],
+        [
+          1034748042,
+          28,
+          1035
+        ],
+        [
+          1064896750,
+          28,
+          1068
+        ],
+        [
+          1093714750,
+          29,
+          1095
+        ],
+        [
+          1120728958,
+          30,
+          1120
+        ],
+        [
+          1146212167,
+          30,
+          1146
+        ],
+        [
+          1173624792,
+          31,
+          1175
+        ],
+        [
+          1199213708,
+          32,
+          1199
+        ],
+        [
+          1226153625,
+          32,
+          1226
+        ],
+        [
+          1251731917,
+          33,
+          1252
+        ],
+        [
+          1281941292,
+          34,
+          1283
+        ],
+        [
+          1310669583,
+          35,
+          1310
+        ],
+        [
+          1336260958,
+          35,
+          1336
+        ],
+        [
+          1363693708,
+          36,
+          1363
+        ],
+        [
+          1392613542,
+          37,
+          1394
+        ],
+        [
+          1420714958,
+          37,
+          1421
+        ],
+        [
+          1446199125,
+          38,
+          1442
+        ],
+        [
+          1476332458,
+          39,
+          1477
+        ],
+        [
+          1501576750,
+          39,
+          1503
+        ],
+        [
+          1529639208,
+          40,
+          1530
+        ],
+        [
+          1559242875,
+          41,
+          1559
+        ],
+        [
+          1589404083,
+          42,
+          1585
+        ],
+        [
+          1617648750,
+          42,
+          1618
+        ],
+        [
+          1643208417,
+          43,
+          1643
+        ],
+        [
+          1669274667,
+          44,
+          1669
+        ],
+        [
+          1694815708,
+          44,
+          1694
+        ],
+        [
+          1724942417,
+          45,
+          1728
+        ],
+        [
+          1752721708,
+          46,
+          1753
+        ],
+        [
+          1779223625,
+          46,
+          1778
+        ],
+        [
+          1805226083,
+          47,
+          1804
+        ],
+        [
+          1835202167,
+          48,
+          1835
+        ],
+        [
+          1861219958,
+          48,
+          1860
+        ],
+        [
+          1886696917,
+          49,
+          1889
+        ],
+        [
+          1912198750,
+          50,
+          1910
+        ],
+        [
+          1940716917,
+          50,
+          1940
+        ],
+        [
+          1968164875,
+          51,
+          1968
+        ],
+        [
+          1994761625,
+          52,
+          1997
+        ]
+      ],
+      "rows": 1000000,
+      "sha256": "7b83b37a06b9e7f0b56b9fd35afad945795652dbb4290c9ba735c1ea45b15097",
+      "summary": {
+        "by_operation": {
+          "five": {
+            "calls": 400,
+            "max_ns": 476875,
+            "p50_ns": 111833,
+            "p95_ns": 264959,
+            "p99_ns": 340542
+          },
+          "point": {
+            "calls": 1600,
+            "max_ns": 1152875,
+            "p50_ns": 132583,
+            "p95_ns": 371917,
+            "p99_ns": 567209
+          },
+          "update": {
+            "calls": 2000,
+            "max_ns": 2340583,
+            "p50_ns": 295875,
+            "p95_ns": 646083,
+            "p99_ns": 850833
+          }
+        },
+        "calls": 4000,
+        "elapsed_ns": 1999653833,
+        "errors": 0,
+        "intervals": [
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 431000,
+                "p50_ns": 171084,
+                "p95_ns": 255000,
+                "p99_ns": 304750
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1152875,
+                "p50_ns": 262875,
+                "p95_ns": 400209,
+                "p99_ns": 640209
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 2340583,
+                "p50_ns": 254208,
+                "p95_ns": 566709,
+                "p99_ns": 946584
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499817583,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 1446250,
+              "p50_ns": 156333,
+              "p95_ns": 206083,
+              "p99_ns": 225375
+            },
+            "late_one_period": 2,
+            "max_ns": 2340583,
+            "ops_s": 2000.73,
+            "p50_ns": 247208,
+            "p95_ns": 529125,
+            "p99_ns": 862041,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 2444875,
+              "p50_ns": 387208,
+              "p95_ns": 710750,
+              "p99_ns": 1108250
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 464333,
+                "p50_ns": 79792,
+                "p95_ns": 247500,
+                "p99_ns": 340542
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 557334,
+                "p50_ns": 170417,
+                "p95_ns": 364416,
+                "p99_ns": 455500
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1121833,
+                "p50_ns": 306417,
+                "p95_ns": 605583,
+                "p99_ns": 787208
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499846209,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 319083,
+              "p50_ns": 164292,
+              "p95_ns": 211083,
+              "p99_ns": 226250
+            },
+            "late_one_period": 0,
+            "max_ns": 1121833,
+            "ops_s": 2000.615,
+            "p50_ns": 194083,
+            "p95_ns": 549959,
+            "p99_ns": 653333,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1317333,
+              "p50_ns": 356708,
+              "p95_ns": 720750,
+              "p99_ns": 832792
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 476875,
+                "p50_ns": 97417,
+                "p95_ns": 267958,
+                "p99_ns": 353917
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 825584,
+                "p50_ns": 101208,
+                "p95_ns": 382166,
+                "p99_ns": 515167
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1137125,
+                "p50_ns": 323042,
+                "p95_ns": 718375,
+                "p99_ns": 865791
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 500389458,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 367833,
+              "p50_ns": 162125,
+              "p95_ns": 213333,
+              "p99_ns": 228208
+            },
+            "late_one_period": 0,
+            "max_ns": 1137125,
+            "ops_s": 1998.443,
+            "p50_ns": 216416,
+            "p95_ns": 640750,
+            "p99_ns": 825584,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1365708,
+              "p50_ns": 373917,
+              "p95_ns": 808625,
+              "p99_ns": 974250
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 304541,
+                "p50_ns": 92333,
+                "p95_ns": 262375,
+                "p99_ns": 274542
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 997959,
+                "p50_ns": 83083,
+                "p95_ns": 357833,
+                "p99_ns": 434625
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1490375,
+                "p50_ns": 317416,
+                "p95_ns": 640083,
+                "p99_ns": 788708
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499600583,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 638792,
+              "p50_ns": 166750,
+              "p95_ns": 212708,
+              "p99_ns": 226667
+            },
+            "late_one_period": 0,
+            "max_ns": 1490375,
+            "ops_s": 2001.599,
+            "p50_ns": 202583,
+            "p95_ns": 577375,
+            "p99_ns": 709625,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1595208,
+              "p50_ns": 357833,
+              "p95_ns": 748542,
+              "p99_ns": 894208
+            }
+          }
+        ],
+        "lag": {
+          "calls": 4000,
+          "max_ns": 1446250,
+          "p50_ns": 162417,
+          "p95_ns": 210708,
+          "p99_ns": 227000
+        },
+        "late_one_period": 2,
+        "max_ns": 2340583,
+        "ops_s": 2000.346,
+        "p50_ns": 210250,
+        "p95_ns": 578625,
+        "p99_ns": 788708,
+        "scheduled_to_finish": {
+          "calls": 4000,
+          "max_ns": 2444875,
+          "p50_ns": 369208,
+          "p95_ns": 748542,
+          "p99_ns": 947625
+        }
+      },
+      "vacuum_ns": 435711000,
+      "vacuumed": {
+        "count": 188,
+        "ns": 306167
+      },
+      "wal_bytes": 15968160
+    },
+    "hot": {
+      "after": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 430415872,
+        "dead_tuples": 1007,
+        "hot": 1019,
+        "new_page": 981,
+        "updates": 2000,
+        "vacuum_count": 1,
+        "wal": 5036768176
+      },
+      "before": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 430112768,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 0,
+        "updates": 0,
+        "vacuum_count": 1,
+        "wal": 5013050800
+      },
+      "checked": 1000,
+      "churned": {
+        "count": 188,
+        "ns": 515625
+      },
+      "final": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 430415872,
+        "dead_tuples": 0,
+        "hot": 1019,
+        "new_page": 981,
+        "updates": 2000,
+        "vacuum_count": 2,
+        "wal": 5046311904
+      },
+      "pending_samples": [],
+      "rows": 1000000,
+      "sha256": "7b83b37a06b9e7f0b56b9fd35afad945795652dbb4290c9ba735c1ea45b15097",
+      "summary": {
+        "by_operation": {
+          "five": {
+            "calls": 400,
+            "max_ns": 476333,
+            "p50_ns": 121208,
+            "p95_ns": 254875,
+            "p99_ns": 383750
+          },
+          "point": {
+            "calls": 1600,
+            "max_ns": 1862833,
+            "p50_ns": 139833,
+            "p95_ns": 373083,
+            "p99_ns": 953750
+          },
+          "update": {
+            "calls": 2000,
+            "max_ns": 8895958,
+            "p50_ns": 244916,
+            "p95_ns": 737500,
+            "p99_ns": 1300875
+          }
+        },
+        "calls": 4000,
+        "elapsed_ns": 1999699333,
+        "errors": 0,
+        "intervals": [
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 476333,
+                "p50_ns": 161291,
+                "p95_ns": 283750,
+                "p99_ns": 399167
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1862833,
+                "p50_ns": 238583,
+                "p95_ns": 784083,
+                "p99_ns": 1579416
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 8895958,
+                "p50_ns": 329250,
+                "p95_ns": 957208,
+                "p99_ns": 3673625
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499773125,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 17456000,
+              "p50_ns": 167416,
+              "p95_ns": 4079958,
+              "p99_ns": 13618375
+            },
+            "late_one_period": 81,
+            "max_ns": 8895958,
+            "ops_s": 2000.908,
+            "p50_ns": 223750,
+            "p95_ns": 851666,
+            "p99_ns": 1880208,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 18454958,
+              "p50_ns": 404875,
+              "p95_ns": 5079291,
+              "p99_ns": 14617666
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 288833,
+                "p50_ns": 72500,
+                "p95_ns": 217000,
+                "p99_ns": 251625
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1198208,
+                "p50_ns": 148000,
+                "p95_ns": 326291,
+                "p99_ns": 561250
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1319833,
+                "p50_ns": 242083,
+                "p95_ns": 748542,
+                "p99_ns": 1146459
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499862958,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 494791,
+              "p50_ns": 173166,
+              "p95_ns": 215958,
+              "p99_ns": 234500
+            },
+            "late_one_period": 0,
+            "max_ns": 1319833,
+            "ops_s": 2000.548,
+            "p50_ns": 156667,
+            "p95_ns": 617375,
+            "p99_ns": 929167,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1492708,
+              "p50_ns": 324166,
+              "p95_ns": 790750,
+              "p99_ns": 1107750
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 442583,
+                "p50_ns": 82083,
+                "p95_ns": 225000,
+                "p99_ns": 363292
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 608625,
+                "p50_ns": 92458,
+                "p95_ns": 319333,
+                "p99_ns": 452833
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 903291,
+                "p50_ns": 228750,
+                "p95_ns": 646500,
+                "p99_ns": 820583
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 500417792,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 238083,
+              "p50_ns": 174375,
+              "p95_ns": 210708,
+              "p99_ns": 223333
+            },
+            "late_one_period": 0,
+            "max_ns": 903291,
+            "ops_s": 1998.33,
+            "p50_ns": 147791,
+            "p95_ns": 575875,
+            "p99_ns": 715750,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1058500,
+              "p50_ns": 321708,
+              "p95_ns": 740791,
+              "p99_ns": 908250
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 316375,
+                "p50_ns": 101375,
+                "p95_ns": 270708,
+                "p99_ns": 301458
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 824625,
+                "p50_ns": 92958,
+                "p95_ns": 318583,
+                "p99_ns": 499875
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1067584,
+                "p50_ns": 235166,
+                "p95_ns": 704125,
+                "p99_ns": 889709
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499645458,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 484916,
+              "p50_ns": 178166,
+              "p95_ns": 213500,
+              "p99_ns": 228166
+            },
+            "late_one_period": 0,
+            "max_ns": 1067584,
+            "ops_s": 2001.419,
+            "p50_ns": 140958,
+            "p95_ns": 593125,
+            "p99_ns": 823667,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1235500,
+              "p50_ns": 306416,
+              "p95_ns": 751375,
+              "p99_ns": 997916
+            }
+          }
+        ],
+        "lag": {
+          "calls": 4000,
+          "max_ns": 17456000,
+          "p50_ns": 174041,
+          "p95_ns": 220833,
+          "p99_ns": 7157541
+        },
+        "late_one_period": 81,
+        "max_ns": 8895958,
+        "ops_s": 2000.301,
+        "p50_ns": 165584,
+        "p95_ns": 644125,
+        "p99_ns": 1140667,
+        "scheduled_to_finish": {
+          "calls": 4000,
+          "max_ns": 18454958,
+          "p50_ns": 331333,
+          "p95_ns": 896208,
+          "p99_ns": 8156375
+        }
+      },
+      "vacuum_ns": 244855709,
+      "vacuumed": {
+        "count": 188,
+        "ns": 164709
+      },
+      "wal_bytes": 23717376
+    },
+    "hybrid": {
+      "after": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 450568192,
+        "dead_tuples": 2000,
+        "hot": 0,
+        "new_page": 991,
+        "updates": 2000,
+        "vacuum_count": 1,
+        "wal": 5161420848
+      },
+      "before": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 450134016,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 0,
+        "updates": 0,
+        "vacuum_count": 1,
+        "wal": 5136480264
+      },
+      "checked": 1000,
+      "churned": {
+        "count": 188,
+        "ns": 491917
+      },
+      "final": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 450568192,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 991,
+        "updates": 2000,
+        "vacuum_count": 2,
+        "wal": 5170681360
+      },
+      "pending_samples": [],
+      "rows": 1000000,
+      "sha256": "7b83b37a06b9e7f0b56b9fd35afad945795652dbb4290c9ba735c1ea45b15097",
+      "summary": {
+        "by_operation": {
+          "five": {
+            "calls": 400,
+            "max_ns": 493083,
+            "p50_ns": 120416,
+            "p95_ns": 261084,
+            "p99_ns": 374791
+          },
+          "point": {
+            "calls": 1600,
+            "max_ns": 1888209,
+            "p50_ns": 145833,
+            "p95_ns": 352417,
+            "p99_ns": 599000
+          },
+          "update": {
+            "calls": 2000,
+            "max_ns": 9241625,
+            "p50_ns": 354250,
+            "p95_ns": 752000,
+            "p99_ns": 1206958
+          }
+        },
+        "calls": 4000,
+        "elapsed_ns": 1999698833,
+        "errors": 0,
+        "intervals": [
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 493083,
+                "p50_ns": 158000,
+                "p95_ns": 261084,
+                "p99_ns": 461458
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1888209,
+                "p50_ns": 240417,
+                "p95_ns": 427125,
+                "p99_ns": 787083
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 2410208,
+                "p50_ns": 330084,
+                "p95_ns": 735958,
+                "p99_ns": 1323500
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499796167,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 1736083,
+              "p50_ns": 160875,
+              "p95_ns": 216250,
+              "p99_ns": 517917
+            },
+            "late_one_period": 4,
+            "max_ns": 2410208,
+            "ops_s": 2000.816,
+            "p50_ns": 234709,
+            "p95_ns": 674958,
+            "p99_ns": 1065666,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 2734458,
+              "p50_ns": 375583,
+              "p95_ns": 840000,
+              "p99_ns": 1515542
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 378291,
+                "p50_ns": 84584,
+                "p95_ns": 219458,
+                "p99_ns": 305625
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 948417,
+                "p50_ns": 162041,
+                "p95_ns": 319541,
+                "p99_ns": 500667
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 2045125,
+                "p50_ns": 325667,
+                "p95_ns": 708125,
+                "p99_ns": 1004625
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499801125,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 1484000,
+              "p50_ns": 167000,
+              "p95_ns": 214750,
+              "p99_ns": 235000
+            },
+            "late_one_period": 3,
+            "max_ns": 2045125,
+            "ops_s": 2000.796,
+            "p50_ns": 187500,
+            "p95_ns": 634667,
+            "p99_ns": 886333,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 2482000,
+              "p50_ns": 347292,
+              "p95_ns": 810875,
+              "p99_ns": 1095208
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 374791,
+                "p50_ns": 92625,
+                "p95_ns": 238250,
+                "p99_ns": 346292
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 869083,
+                "p50_ns": 105917,
+                "p95_ns": 361709,
+                "p99_ns": 554125
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1464084,
+                "p50_ns": 360959,
+                "p95_ns": 751667,
+                "p99_ns": 910208
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 500392458,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 611042,
+              "p50_ns": 165583,
+              "p95_ns": 213875,
+              "p99_ns": 226667
+            },
+            "late_one_period": 0,
+            "max_ns": 1464084,
+            "ops_s": 1998.431,
+            "p50_ns": 194084,
+            "p95_ns": 662542,
+            "p99_ns": 863959,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1608542,
+              "p50_ns": 345208,
+              "p95_ns": 841417,
+              "p99_ns": 1018917
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 450875,
+                "p50_ns": 111209,
+                "p95_ns": 297958,
+                "p99_ns": 353458
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1064542,
+                "p50_ns": 111166,
+                "p95_ns": 344584,
+                "p99_ns": 467417
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 9241625,
+                "p50_ns": 389750,
+                "p95_ns": 785000,
+                "p99_ns": 1435625
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499709083,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 8349750,
+              "p50_ns": 165375,
+              "p95_ns": 221250,
+              "p99_ns": 3467792
+            },
+            "late_one_period": 20,
+            "max_ns": 9241625,
+            "ops_s": 2001.164,
+            "p50_ns": 203333,
+            "p95_ns": 690458,
+            "p99_ns": 1192292,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 9348167,
+              "p50_ns": 365000,
+              "p95_ns": 934292,
+              "p99_ns": 4464875
+            }
+          }
+        ],
+        "lag": {
+          "calls": 4000,
+          "max_ns": 8349750,
+          "p50_ns": 165042,
+          "p95_ns": 216125,
+          "p99_ns": 522542
+        },
+        "late_one_period": 27,
+        "max_ns": 9241625,
+        "ops_s": 2000.301,
+        "p50_ns": 203500,
+        "p95_ns": 671208,
+        "p99_ns": 944917,
+        "scheduled_to_finish": {
+          "calls": 4000,
+          "max_ns": 9348167,
+          "p50_ns": 358875,
+          "p95_ns": 851083,
+          "p99_ns": 1521208
+        }
+      },
+      "vacuum_ns": 255326917,
+      "vacuumed": {
+        "count": 188,
+        "ns": 208125
+      },
+      "wal_bytes": 24940584
+    },
+    "plain": {
+      "after": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 524910592,
+        "dead_tuples": 1006,
+        "hot": 1017,
+        "new_page": 983,
+        "updates": 2000,
+        "vacuum_count": 1,
+        "wal": 5220232560
+      },
+      "before": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 524402688,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 0,
+        "updates": 0,
+        "vacuum_count": 1,
+        "wal": 5204972792
+      },
+      "checked": 1000,
+      "churned": {
+        "count": 188,
+        "ns": 365222208
+      },
+      "final": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 524910592,
+        "dead_tuples": 0,
+        "hot": 1017,
+        "new_page": 983,
+        "updates": 2000,
+        "vacuum_count": 2,
+        "wal": 5220294024
+      },
+      "pending_samples": [],
+      "rows": 1000000,
+      "sha256": "7b83b37a06b9e7f0b56b9fd35afad945795652dbb4290c9ba735c1ea45b15097",
+      "summary": {
+        "by_operation": {
+          "five": {
+            "calls": 400,
+            "max_ns": 1424625,
+            "p50_ns": 108042,
+            "p95_ns": 259625,
+            "p99_ns": 456333
+          },
+          "point": {
+            "calls": 1600,
+            "max_ns": 3687459,
+            "p50_ns": 122625,
+            "p95_ns": 372792,
+            "p99_ns": 596959
+          },
+          "update": {
+            "calls": 2000,
+            "max_ns": 4067458,
+            "p50_ns": 245333,
+            "p95_ns": 620583,
+            "p99_ns": 902792
+          }
+        },
+        "calls": 4000,
+        "elapsed_ns": 1999669500,
+        "errors": 0,
+        "intervals": [
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 1424625,
+                "p50_ns": 167500,
+                "p95_ns": 280166,
+                "p99_ns": 412792
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 3687459,
+                "p50_ns": 263833,
+                "p95_ns": 449166,
+                "p99_ns": 732041
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 4067458,
+                "p50_ns": 252750,
+                "p95_ns": 569125,
+                "p99_ns": 1777208
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499807709,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 6770834,
+              "p50_ns": 159625,
+              "p95_ns": 212042,
+              "p99_ns": 4074000
+            },
+            "late_one_period": 25,
+            "max_ns": 4067458,
+            "ops_s": 2000.769,
+            "p50_ns": 246334,
+            "p95_ns": 535500,
+            "p99_ns": 974625,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 7769625,
+              "p50_ns": 388084,
+              "p95_ns": 782375,
+              "p99_ns": 5073042
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 481584,
+                "p50_ns": 66042,
+                "p95_ns": 219041,
+                "p99_ns": 386625
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 596959,
+                "p50_ns": 159583,
+                "p95_ns": 356666,
+                "p99_ns": 524916
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1342333,
+                "p50_ns": 242292,
+                "p95_ns": 599959,
+                "p99_ns": 754125
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499867083,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 368375,
+              "p50_ns": 169709,
+              "p95_ns": 213209,
+              "p99_ns": 225084
+            },
+            "late_one_period": 0,
+            "max_ns": 1342333,
+            "ops_s": 2000.532,
+            "p50_ns": 166750,
+            "p95_ns": 547666,
+            "p99_ns": 706125,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1366625,
+              "p50_ns": 338209,
+              "p95_ns": 714459,
+              "p99_ns": 892500
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 261750,
+                "p50_ns": 72625,
+                "p95_ns": 242125,
+                "p99_ns": 252959
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 597042,
+                "p50_ns": 77375,
+                "p95_ns": 353125,
+                "p99_ns": 500167
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 995584,
+                "p50_ns": 203292,
+                "p95_ns": 597166,
+                "p99_ns": 769125
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 500349000,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 231292,
+              "p50_ns": 172834,
+              "p95_ns": 214667,
+              "p99_ns": 225459
+            },
+            "late_one_period": 0,
+            "max_ns": 995584,
+            "ops_s": 1998.605,
+            "p50_ns": 163291,
+            "p95_ns": 550292,
+            "p99_ns": 670959,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1103000,
+              "p50_ns": 329959,
+              "p95_ns": 729667,
+              "p99_ns": 852750
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 567000,
+                "p50_ns": 91917,
+                "p95_ns": 280959,
+                "p99_ns": 504083
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 778084,
+                "p50_ns": 88333,
+                "p95_ns": 384292,
+                "p99_ns": 540875
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1409041,
+                "p50_ns": 260500,
+                "p95_ns": 673333,
+                "p99_ns": 1050542
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499645708,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 603167,
+              "p50_ns": 168000,
+              "p95_ns": 215792,
+              "p99_ns": 230625
+            },
+            "late_one_period": 0,
+            "max_ns": 1409041,
+            "ops_s": 2001.418,
+            "p50_ns": 197250,
+            "p95_ns": 607875,
+            "p99_ns": 743166,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1601250,
+              "p50_ns": 352875,
+              "p95_ns": 792375,
+              "p99_ns": 932209
+            }
+          }
+        ],
+        "lag": {
+          "calls": 4000,
+          "max_ns": 6770834,
+          "p50_ns": 168167,
+          "p95_ns": 214375,
+          "p99_ns": 232500
+        },
+        "late_one_period": 25,
+        "max_ns": 4067458,
+        "ops_s": 2000.331,
+        "p50_ns": 189417,
+        "p95_ns": 563625,
+        "p99_ns": 769125,
+        "scheduled_to_finish": {
+          "calls": 4000,
+          "max_ns": 7769625,
+          "p50_ns": 348375,
+          "p95_ns": 749375,
+          "p99_ns": 1079542
+        }
+      },
+      "vacuum_ns": 11984000,
+      "vacuumed": {
+        "count": 188,
+        "ns": 130494208
+      },
+      "wal_bytes": 15259768
+    },
+    "rel": {
+      "after": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 323100672,
+        "dead_tuples": 1003,
+        "hot": 1022,
+        "new_page": 978,
+        "updates": 2000,
+        "vacuum_count": 1,
+        "wal": 5243909008
+      },
+      "before": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 322895872,
+        "dead_tuples": 0,
+        "hot": 0,
+        "new_page": 0,
+        "updates": 0,
+        "vacuum_count": 1,
+        "wal": 5220294080
+      },
+      "checked": 1000,
+      "churned": {
+        "count": 188,
+        "ns": 213041
+      },
+      "final": {
+        "analyze_count": 1,
+        "autoanalyze_count": 0,
+        "autovacuum_count": 0,
+        "bytes": 323100672,
+        "dead_tuples": 0,
+        "hot": 1022,
+        "new_page": 978,
+        "updates": 2000,
+        "vacuum_count": 2,
+        "wal": 5253465456
+      },
+      "pending_samples": [],
+      "rows": 1000000,
+      "sha256": "7b83b37a06b9e7f0b56b9fd35afad945795652dbb4290c9ba735c1ea45b15097",
+      "summary": {
+        "by_operation": {
+          "five": {
+            "calls": 400,
+            "max_ns": 517292,
+            "p50_ns": 102708,
+            "p95_ns": 243125,
+            "p99_ns": 333875
+          },
+          "point": {
+            "calls": 1600,
+            "max_ns": 4679958,
+            "p50_ns": 267834,
+            "p95_ns": 884583,
+            "p99_ns": 1239958
+          },
+          "update": {
+            "calls": 2000,
+            "max_ns": 2442959,
+            "p50_ns": 185333,
+            "p95_ns": 680375,
+            "p99_ns": 1010125
+          }
+        },
+        "calls": 4000,
+        "elapsed_ns": 1999758833,
+        "errors": 0,
+        "intervals": [
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 517292,
+                "p50_ns": 168417,
+                "p95_ns": 277459,
+                "p99_ns": 332250
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 4679958,
+                "p50_ns": 664292,
+                "p95_ns": 1016292,
+                "p99_ns": 1610167
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 2442959,
+                "p50_ns": 249166,
+                "p95_ns": 757542,
+                "p99_ns": 1565500
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499762208,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 5363666,
+              "p50_ns": 136833,
+              "p95_ns": 355208,
+              "p99_ns": 3541875
+            },
+            "late_one_period": 38,
+            "max_ns": 4679958,
+            "ops_s": 2000.952,
+            "p50_ns": 424292,
+            "p95_ns": 921833,
+            "p99_ns": 1565500,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 6362500,
+              "p50_ns": 560583,
+              "p95_ns": 1353750,
+              "p99_ns": 4540458
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 333875,
+                "p50_ns": 74542,
+                "p95_ns": 240417,
+                "p99_ns": 277916
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1261416,
+                "p50_ns": 310083,
+                "p95_ns": 816500,
+                "p99_ns": 1019917
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 2359708,
+                "p50_ns": 185333,
+                "p95_ns": 650167,
+                "p99_ns": 872292
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499909750,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 1540250,
+              "p50_ns": 159333,
+              "p95_ns": 216083,
+              "p99_ns": 232666
+            },
+            "late_one_period": 2,
+            "max_ns": 2359708,
+            "ops_s": 2000.361,
+            "p50_ns": 184625,
+            "p95_ns": 738916,
+            "p99_ns": 969209,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 2539208,
+              "p50_ns": 352916,
+              "p95_ns": 875916,
+              "p99_ns": 1129125
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 422334,
+                "p50_ns": 60792,
+                "p95_ns": 229583,
+                "p99_ns": 396209
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 2525125,
+                "p50_ns": 178000,
+                "p95_ns": 737667,
+                "p99_ns": 1338208
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 2326958,
+                "p50_ns": 160416,
+                "p95_ns": 677250,
+                "p99_ns": 1070458
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 500349500,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 1713833,
+              "p50_ns": 169000,
+              "p95_ns": 214583,
+              "p99_ns": 552750
+            },
+            "late_one_period": 4,
+            "max_ns": 2525125,
+            "ops_s": 1998.603,
+            "p50_ns": 171583,
+            "p95_ns": 693542,
+            "p99_ns": 1239958,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 2712333,
+              "p50_ns": 348166,
+              "p95_ns": 905666,
+              "p99_ns": 1551750
+            }
+          },
+          {
+            "by_operation": {
+              "five": {
+                "calls": 100,
+                "max_ns": 256667,
+                "p50_ns": 69375,
+                "p95_ns": 233375,
+                "p99_ns": 253917
+              },
+              "point": {
+                "calls": 400,
+                "max_ns": 1151500,
+                "p50_ns": 185292,
+                "p95_ns": 611833,
+                "p99_ns": 832375
+              },
+              "update": {
+                "calls": 500,
+                "max_ns": 1123833,
+                "p50_ns": 152041,
+                "p95_ns": 595208,
+                "p99_ns": 867375
+              }
+            },
+            "calls": 1000,
+            "elapsed_ns": 499737375,
+            "lag": {
+              "calls": 1000,
+              "max_ns": 332833,
+              "p50_ns": 166250,
+              "p95_ns": 208208,
+              "p99_ns": 220416
+            },
+            "late_one_period": 0,
+            "max_ns": 1151500,
+            "ops_s": 2001.051,
+            "p50_ns": 180500,
+            "p95_ns": 595208,
+            "p99_ns": 836458,
+            "scheduled_to_finish": {
+              "calls": 1000,
+              "max_ns": 1331000,
+              "p50_ns": 346625,
+              "p95_ns": 763791,
+              "p99_ns": 1002083
+            }
+          }
+        ],
+        "lag": {
+          "calls": 4000,
+          "max_ns": 5363666,
+          "p50_ns": 163666,
+          "p95_ns": 221041,
+          "p99_ns": 1399333
+        },
+        "late_one_period": 44,
+        "max_ns": 4679958,
+        "ops_s": 2000.241,
+        "p50_ns": 189333,
+        "p95_ns": 815000,
+        "p99_ns": 1109209,
+        "scheduled_to_finish": {
+          "calls": 4000,
+          "max_ns": 6362500,
+          "p50_ns": 366000,
+          "p95_ns": 991625,
+          "p99_ns": 2398250
+        }
+      },
+      "vacuum_ns": 268439292,
+      "vacuumed": {
+        "count": 188,
+        "ns": 244959
+      },
+      "wal_bytes": 23614928
+    }
+  },
+  "pgstattuple": true
+}

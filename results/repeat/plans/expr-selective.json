@@ -1,11 +1,11 @@
 [
   {
-    "Execution Time": 22.684,
+    "Execution Time": 16.49,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 22.679,
-      "Actual Total Time": 22.679,
+      "Actual Startup Time": 16.483,
+      "Actual Total Time": 16.484,
       "Async Capable": false,
       "Local Dirtied Blocks": 0,
       "Local Hit Blocks": 0,
@@ -14,6 +14,9 @@
       "Local Read Blocks": 0,
       "Local Written Blocks": 0,
       "Node Type": "Aggregate",
+      "Output": [
+        "count(*)"
+      ],
       "Parallel Aware": false,
       "Partial Mode": "Simple",
       "Plan Rows": 1,
@@ -22,8 +25,8 @@
         {
           "Actual Loops": 1,
           "Actual Rows": 188,
-          "Actual Startup Time": 0.375,
-          "Actual Total Time": 22.666,
+          "Actual Startup Time": 0.347,
+          "Actual Total Time": 16.473,
           "Alias": "products",
           "Async Capable": false,
           "Exact Heap Blocks": 187,
@@ -43,10 +46,10 @@
             {
               "Actual Loops": 1,
               "Actual Rows": 188,
-              "Actual Startup Time": 0.288,
-              "Actual Total Time": 0.288,
+              "Actual Startup Time": 0.261,
+              "Actual Total Time": 0.261,
               "Async Capable": false,
-              "Index Cond": "(((doc ->> 'brand'::text))::integer = 3620)",
+              "Index Cond": "(((products.doc ->> 'brand'::text))::integer = 3620)",
               "Index Name": "brand_idx",
               "Local Dirtied Blocks": 0,
               "Local Hit Blocks": 0,
@@ -61,7 +64,7 @@
               "Plan Width": 0,
               "Shared Dirtied Blocks": 0,
               "Shared Hit Blocks": 0,
-              "Shared I/O Read Time": 0.279,
+              "Shared I/O Read Time": 0.254,
               "Shared I/O Write Time": 0.0,
               "Shared Read Blocks": 3,
               "Shared Written Blocks": 0,
@@ -76,12 +79,13 @@
               "WAL Records": 0
             }
           ],
-          "Recheck Cond": "(((doc ->> 'brand'::text))::integer = 3620)",
+          "Recheck Cond": "(((products.doc ->> 'brand'::text))::integer = 3620)",
           "Relation Name": "products",
           "Rows Removed by Index Recheck": 0,
+          "Schema": "expr",
           "Shared Dirtied Blocks": 0,
           "Shared Hit Blocks": 0,
-          "Shared I/O Read Time": 22.532,
+          "Shared I/O Read Time": 16.349,
           "Shared I/O Write Time": 0.0,
           "Shared Read Blocks": 190,
           "Shared Written Blocks": 0,
@@ -98,7 +102,7 @@
       ],
       "Shared Dirtied Blocks": 0,
       "Shared Hit Blocks": 0,
-      "Shared I/O Read Time": 22.532,
+      "Shared I/O Read Time": 16.349,
       "Shared I/O Write Time": 0.0,
       "Shared Read Blocks": 190,
       "Shared Written Blocks": 0,
@@ -131,7 +135,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.019,
+    "Planning Time": 0.025,
     "Triggers": []
   }
 ]

@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 case "${1-}" in
   full | smoke) mode="$1" ;;
   *)
-    echo "Usage: ./bench full|smoke [new-output-directory]" >&2
+    echo "Usage: ./bench full|smoke [new-output-directory] [catalog-seed] [trace-seed]" >&2
     exit 2
     ;;
 esac
@@ -24,6 +24,6 @@ fi
 export PG_BIN
 if [ ! -x .venv/bin/python ]; then "${PYTHON:-python3}" -m venv .venv; fi
 .venv/bin/python -m pip --disable-pip-version-check install -q --only-binary=:all: -r requirements.txt
-.venv/bin/python -u run.py "$mode" "$out"
-.venv/bin/python report.py "$out"
+.venv/bin/python -u run.py "$mode" "$out" --seed "${3:-48371}" --trace-seed "${4:-48371}"
 .venv/bin/python verify.py "$out"
+.venv/bin/python report.py "$out"

@@ -1,6 +1,6 @@
-"""Generate the catalog, schemas and SQL for all five layouts."""
+"""Generate the catalog, schemas and SQL for all eight layouts."""
 
-DESIGNS = ("rel", "plain", "gin", "expr", "hybrid")
+DESIGNS = ("rel", "plain", "gin", "expr", "hybrid", "flat", "generated", "hot")
 # category -> (field name, type, expression over deterministic draws)
 SUBTYPES = {
     "apparel": (
@@ -101,7 +101,7 @@ _COLUMNS = """id, doc->>'category', (doc->>'brand')::integer, doc->>'title',
 
 def _ddl(d):
     yield f"CREATE SCHEMA {d}"
-    if d == "rel":
+    if d in ("rel", "flat"):
         columns = (
             _KEYS
             + """,
@@ -110,13 +110,25 @@ def _ddl(d):
     note text, note_present boolean NOT NULL CHECK (note_present OR note IS NULL),
     description text NOT NULL"""
         )
-    elif d == "hybrid":
+        if d == "flat":
+            # Each field is required in its own category and forbidden in every other.
+            for cat, spec in SUBTYPES.items():
+                for name, kind, _ in spec:
+                    columns += (
+                        f",\n    {name} {kind} CHECK ((category = '{cat}') = ({name} IS NOT NULL))"
+                    )
+    elif d in ("hybrid", "hot"):
+        fields = _ATTRS if d == "hybrid" else tuple(k for k in _ATTRS if k != "reviews")
         columns = (
             _KEYS
             + f""",
-    attrs jsonb NOT NULL CHECK ((attrs @@ 'strict {_object_check("$", _ATTRS)}') IS TRUE),
+    attrs jsonb NOT NULL CHECK ((attrs @@ 'strict {_object_check("$", fields)}') IS TRUE),
     CHECK (jsonb_typeof(attrs->'note') IN ('null','string'))"""
         )
+        if d == "hot":
+            columns += """,
+    reviews integer NOT NULL CHECK (reviews >= 0),
+    CHECK (NOT jsonb_exists(attrs, 'reviews'))"""
     else:
         core = _object_check("$", ("category", "brand", "title", "price", "stock"))
         columns = f"""id bigint PRIMARY KEY CHECK (id > 0),
@@ -124,6 +136,9 @@ def _ddl(d):
     {_object_check("$.attrs", _ATTRS)}') IS TRUE),
     CHECK (doc->>'category' IN {_CATEGORIES}),
     CHECK (jsonb_typeof(doc#>'{{attrs,note}}') IN ('null','string'))"""
+        if d == "generated":
+            columns += """,
+    brand integer GENERATED ALWAYS AS ((doc->>'brand')::integer) STORED"""
     yield f"CREATE TABLE {d}.products (\n    {columns}\n)"
     if d == "rel":
         for cat, spec in SUBTYPES.items():
@@ -132,7 +147,8 @@ def _ddl(d):
 
 
 def _root_select(d, source):
-    if d == "rel":
+    target = f"{d}.products"
+    if d in ("rel", "flat"):
         # Preserve the distinction between an absent note and an explicit JSON null.
         cols = (
             _COLUMNS
@@ -140,16 +156,26 @@ def _root_select(d, source):
     (doc#>>'{attrs,warranty,months}')::integer, (doc#>>'{attrs,reviews}')::integer,
     doc#>>'{attrs,note}', jsonb_exists(doc->'attrs','note'), doc#>>'{attrs,description}'"""
         )
+        if d == "flat":
+            for cat in SUBTYPES:
+                cols += ",\n    " + _sub_columns(cat)
     elif d == "hybrid":
         cols = _COLUMNS + ", doc->'attrs'"
+    elif d == "hot":
+        cols = _COLUMNS + ", (doc->'attrs')-'reviews', (doc#>>'{attrs,reviews}')::integer"
     else:
+        if d == "generated":
+            target += " (id, doc)"
         cols = "id, doc"
-    return f"INSERT INTO {d}.products SELECT {cols} FROM {source}"
+    return f"INSERT INTO {target} SELECT {cols} FROM {source}"
+
+
+def _sub_columns(cat):
+    return ", ".join(f"(doc#>>'{{attrs,{k}}}')::{t}" for k, t, _ in SUBTYPES[cat])
 
 
 def _sub_select(cat, source):
-    cols = ", ".join(f"(doc#>>'{{attrs,{k}}}')::{t}" for k, t, _ in SUBTYPES[cat])
-    return f"""INSERT INTO rel.{cat} SELECT id, {cols} FROM {source}
+    return f"""INSERT INTO rel.{cat} SELECT id, {_sub_columns(cat)} FROM {source}
     WHERE doc->>'category' = '{cat}'"""
 
 
@@ -163,18 +189,24 @@ def insert_sql(design):
     return "WITH " + ",\n".join(ctes) + "\n" + _root_select(design, "payload") + " RETURNING id"
 
 
-def _canonical(d):
-    base = f"CREATE VIEW {d}.canonical AS SELECT id, "
-    if d not in ("rel", "hybrid"):
+def _canonical(d, directed=False):
+    view = "directed" if directed else "canonical"
+    base = f"CREATE VIEW {d}.{view} AS SELECT id, "
+    if d not in ("rel", "flat", "hybrid", "hot"):
         return base + f"doc FROM {d}.products"
-    attrs = "attrs"
+    attrs = "attrs || jsonb_build_object('reviews',reviews)" if d == "hot" else "attrs"
     joins = ""
-    if d == "rel":
+    if d in ("rel", "flat"):
         variants = []
         for cat, spec in SUBTYPES.items():
-            joins += f"\nLEFT JOIN rel.{cat} USING (id)"
-            fields = ", ".join(f"'{k}', {cat}.{k}" for k, _, _ in spec)
-            variants.append(f"WHEN '{cat}' THEN jsonb_build_object({fields})")
+            owner = cat if d == "rel" else "products"
+            fields = ", ".join(f"'{k}', {owner}.{k}" for k, _, _ in spec)
+            value = f"jsonb_build_object({fields})"
+            if directed:
+                value = f"(SELECT {value} FROM rel.{cat} WHERE {cat}.id = products.id)"
+            elif d == "rel":
+                joins += f"\nLEFT JOIN rel.{cat} USING (id)"
+            variants.append(f"WHEN '{cat}' THEN {value}")
         attrs = (
             """jsonb_build_object('warranty',jsonb_build_object('months',months),
              'reviews',reviews,'description',description)
@@ -195,14 +227,15 @@ def _canonical(d):
 def _indexes(d):
     if d == "gin":
         yield "CREATE INDEX document_idx ON gin.products USING gin (doc jsonb_path_ops)"
-    if d in ("rel", "expr", "hybrid"):
+    if d in ("rel", "expr", "hybrid", "flat", "generated", "hot"):
         brand, price, category, months = "brand", "price", "category", "months"
-        if d == "expr":
-            brand = "((doc->>'brand')::integer)"
+        if d in ("expr", "generated"):
+            if d == "expr":
+                brand = "((doc->>'brand')::integer)"
             price = "((doc->>'price')::integer)"
             category = "(doc->>'category')"
             months = "((doc#>>'{attrs,warranty,months}')::integer)"
-        elif d == "hybrid":
+        elif d in ("hybrid", "hot"):
             months = "((attrs#>>'{warranty,months}')::integer)"
         for name, keys in [
             ("brand", brand),
@@ -228,6 +261,8 @@ def _steps(n, seed, extra):
                 yield d, f"ALTER TABLE rel.{cat} ADD FOREIGN KEY (id) REFERENCES rel.products"
                 yield d, f"VACUUM (ANALYZE) rel.{cat}"
         yield d, _canonical(d)
+        if d == "rel":
+            yield d, _canonical(d, directed=True)
         for stmt in _indexes(d):
             yield d, stmt
         yield d, f"VACUUM (ANALYZE) {d}.products"

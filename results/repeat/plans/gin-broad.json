@@ -1,11 +1,11 @@
 [
   {
-    "Execution Time": 258.9,
+    "Execution Time": 237.88,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 258.88,
-      "Actual Total Time": 258.881,
+      "Actual Startup Time": 237.863,
+      "Actual Total Time": 237.864,
       "Async Capable": false,
       "Local Dirtied Blocks": 0,
       "Local Hit Blocks": 0,
@@ -14,6 +14,9 @@
       "Local Read Blocks": 0,
       "Local Written Blocks": 0,
       "Node Type": "Aggregate",
+      "Output": [
+        "count(*)"
+      ],
       "Parallel Aware": false,
       "Partial Mode": "Simple",
       "Plan Rows": 1,
@@ -22,8 +25,8 @@
         {
           "Actual Loops": 1,
           "Actual Rows": 422186,
-          "Actual Startup Time": 15.172,
-          "Actual Total Time": 249.617,
+          "Actual Startup Time": 15.249,
+          "Actual Total Time": 228.449,
           "Alias": "products",
           "Async Capable": false,
           "Exact Heap Blocks": 49549,
@@ -43,10 +46,10 @@
             {
               "Actual Loops": 1,
               "Actual Rows": 422186,
-              "Actual Startup Time": 11.521,
-              "Actual Total Time": 11.521,
+              "Actual Startup Time": 11.574,
+              "Actual Total Time": 11.574,
               "Async Capable": false,
-              "Index Cond": "(doc @> '{\"category\": \"apparel\"}'::jsonb)",
+              "Index Cond": "(products.doc @> '{\"category\": \"apparel\"}'::jsonb)",
               "Index Name": "document_idx",
               "Local Dirtied Blocks": 0,
               "Local Hit Blocks": 0,
@@ -61,7 +64,7 @@
               "Plan Width": 0,
               "Shared Dirtied Blocks": 0,
               "Shared Hit Blocks": 2,
-              "Shared I/O Read Time": 0.604,
+              "Shared I/O Read Time": 0.58,
               "Shared I/O Write Time": 0.0,
               "Shared Read Blocks": 65,
               "Shared Written Blocks": 0,
@@ -76,15 +79,16 @@
               "WAL Records": 0
             }
           ],
-          "Recheck Cond": "(doc @> '{\"category\": \"apparel\"}'::jsonb)",
+          "Recheck Cond": "(products.doc @> '{\"category\": \"apparel\"}'::jsonb)",
           "Relation Name": "products",
           "Rows Removed by Index Recheck": 0,
+          "Schema": "gin",
           "Shared Dirtied Blocks": 0,
-          "Shared Hit Blocks": 23750,
-          "Shared I/O Read Time": 146.378,
-          "Shared I/O Write Time": 2.032,
-          "Shared Read Blocks": 49596,
-          "Shared Written Blocks": 18,
+          "Shared Hit Blocks": 24166,
+          "Shared I/O Read Time": 127.859,
+          "Shared I/O Write Time": 2.151,
+          "Shared Read Blocks": 49180,
+          "Shared Written Blocks": 28,
           "Startup Cost": 2941.95,
           "Temp I/O Read Time": 0.0,
           "Temp I/O Write Time": 0.0,
@@ -97,11 +101,11 @@
         }
       ],
       "Shared Dirtied Blocks": 0,
-      "Shared Hit Blocks": 23750,
-      "Shared I/O Read Time": 146.378,
-      "Shared I/O Write Time": 2.032,
-      "Shared Read Blocks": 49596,
-      "Shared Written Blocks": 18,
+      "Shared Hit Blocks": 24166,
+      "Shared I/O Read Time": 127.859,
+      "Shared I/O Write Time": 2.151,
+      "Shared Read Blocks": 49180,
+      "Shared Written Blocks": 28,
       "Startup Cost": 58975.37,
       "Strategy": "Plain",
       "Temp I/O Read Time": 0.0,
@@ -131,7 +135,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.087,
+    "Planning Time": 0.092,
     "Triggers": []
   }
 ]

@@ -1,11 +1,11 @@
 [
   {
-    "Execution Time": 19.94,
+    "Execution Time": 21.683,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 19.925,
-      "Actual Total Time": 19.926,
+      "Actual Startup Time": 21.673,
+      "Actual Total Time": 21.673,
       "Async Capable": false,
       "Local Dirtied Blocks": 0,
       "Local Hit Blocks": 0,
@@ -14,6 +14,9 @@
       "Local Read Blocks": 0,
       "Local Written Blocks": 0,
       "Node Type": "Aggregate",
+      "Output": [
+        "count(*)"
+      ],
       "Parallel Aware": false,
       "Partial Mode": "Simple",
       "Plan Rows": 1,
@@ -22,8 +25,8 @@
         {
           "Actual Loops": 1,
           "Actual Rows": 188,
-          "Actual Startup Time": 0.324,
-          "Actual Total Time": 19.911,
+          "Actual Startup Time": 0.33,
+          "Actual Total Time": 21.66,
           "Alias": "products",
           "Async Capable": false,
           "Exact Heap Blocks": 187,
@@ -43,10 +46,10 @@
             {
               "Actual Loops": 1,
               "Actual Rows": 188,
-              "Actual Startup Time": 0.194,
-              "Actual Total Time": 0.194,
+              "Actual Startup Time": 0.191,
+              "Actual Total Time": 0.191,
               "Async Capable": false,
-              "Index Cond": "(doc @> '{\"brand\": 3620}'::jsonb)",
+              "Index Cond": "(products.doc @> '{\"brand\": 3620}'::jsonb)",
               "Index Name": "document_idx",
               "Local Dirtied Blocks": 0,
               "Local Hit Blocks": 0,
@@ -61,7 +64,7 @@
               "Plan Width": 0,
               "Shared Dirtied Blocks": 0,
               "Shared Hit Blocks": 1,
-              "Shared I/O Read Time": 0.174,
+              "Shared I/O Read Time": 0.176,
               "Shared I/O Write Time": 0.0,
               "Shared Read Blocks": 3,
               "Shared Written Blocks": 0,
@@ -76,12 +79,13 @@
               "WAL Records": 0
             }
           ],
-          "Recheck Cond": "(doc @> '{\"brand\": 3620}'::jsonb)",
+          "Recheck Cond": "(products.doc @> '{\"brand\": 3620}'::jsonb)",
           "Relation Name": "products",
           "Rows Removed by Index Recheck": 0,
+          "Schema": "gin",
           "Shared Dirtied Blocks": 0,
-          "Shared Hit Blocks": 24,
-          "Shared I/O Read Time": 19.704,
+          "Shared Hit Blocks": 23,
+          "Shared I/O Read Time": 21.492,
           "Shared I/O Write Time": 0.0,
           "Shared Read Blocks": 194,
           "Shared Written Blocks": 0,
@@ -97,8 +101,8 @@
         }
       ],
       "Shared Dirtied Blocks": 0,
-      "Shared Hit Blocks": 24,
-      "Shared I/O Read Time": 19.704,
+      "Shared Hit Blocks": 23,
+      "Shared I/O Read Time": 21.492,
       "Shared I/O Write Time": 0.0,
       "Shared Read Blocks": 194,
       "Shared Written Blocks": 0,
@@ -122,7 +126,7 @@
       "Local Written Blocks": 0,
       "Shared Dirtied Blocks": 0,
       "Shared Hit Blocks": 5,
-      "Shared I/O Read Time": 0.238,
+      "Shared I/O Read Time": 0.162,
       "Shared I/O Write Time": 0.0,
       "Shared Read Blocks": 2,
       "Shared Written Blocks": 0,
@@ -131,7 +135,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.332,
+    "Planning Time": 0.256,
     "Triggers": []
   }
 ]

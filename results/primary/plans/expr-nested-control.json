@@ -1,11 +1,11 @@
 [
   {
-    "Execution Time": 209.819,
+    "Execution Time": 217.801,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 209.81,
-      "Actual Total Time": 209.81,
+      "Actual Startup Time": 217.794,
+      "Actual Total Time": 217.794,
       "Async Capable": false,
       "Local Dirtied Blocks": 0,
       "Local Hit Blocks": 0,
@@ -14,6 +14,9 @@
       "Local Read Blocks": 0,
       "Local Written Blocks": 0,
       "Node Type": "Aggregate",
+      "Output": [
+        "count(*)"
+      ],
       "Parallel Aware": false,
       "Partial Mode": "Simple",
       "Plan Rows": 1,
@@ -22,11 +25,11 @@
         {
           "Actual Loops": 1,
           "Actual Rows": 8276,
-          "Actual Startup Time": 0.006,
-          "Actual Total Time": 209.423,
+          "Actual Startup Time": 0.005,
+          "Actual Total Time": 217.397,
           "Alias": "products",
           "Async Capable": false,
-          "Filter": "(doc @> '{\"attrs\": {\"warranty\": {\"months\": 60}}, \"category\": \"apparel\"}'::jsonb)",
+          "Filter": "(products.doc @> '{\"attrs\": {\"warranty\": {\"months\": 60}}, \"category\": \"apparel\"}'::jsonb)",
           "Local Dirtied Blocks": 0,
           "Local Hit Blocks": 0,
           "Local I/O Read Time": 0.0,
@@ -34,17 +37,22 @@
           "Local Read Blocks": 0,
           "Local Written Blocks": 0,
           "Node Type": "Seq Scan",
+          "Output": [
+            "id",
+            "doc"
+          ],
           "Parallel Aware": false,
           "Parent Relationship": "Outer",
-          "Plan Rows": 5025,
+          "Plan Rows": 10050,
           "Plan Width": 0,
           "Relation Name": "products",
           "Rows Removed by Filter": 991724,
+          "Schema": "expr",
           "Shared Dirtied Blocks": 0,
-          "Shared Hit Blocks": 82117,
-          "Shared I/O Read Time": 14.09,
+          "Shared Hit Blocks": 93003,
+          "Shared I/O Read Time": 14.337,
           "Shared I/O Write Time": 0.0,
-          "Shared Read Blocks": 23054,
+          "Shared Read Blocks": 12168,
           "Shared Written Blocks": 0,
           "Startup Cost": 0.0,
           "Temp I/O Read Time": 0.0,
@@ -58,18 +66,18 @@
         }
       ],
       "Shared Dirtied Blocks": 0,
-      "Shared Hit Blocks": 82117,
-      "Shared I/O Read Time": 14.09,
+      "Shared Hit Blocks": 93003,
+      "Shared I/O Read Time": 14.337,
       "Shared I/O Write Time": 0.0,
-      "Shared Read Blocks": 23054,
+      "Shared Read Blocks": 12168,
       "Shared Written Blocks": 0,
-      "Startup Cost": 62063.56,
+      "Startup Cost": 62076.12,
       "Strategy": "Plain",
       "Temp I/O Read Time": 0.0,
       "Temp I/O Write Time": 0.0,
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0,
-      "Total Cost": 62063.57,
+      "Total Cost": 62076.14,
       "WAL Bytes": 0,
       "WAL FPI": 0,
       "WAL Records": 0
@@ -92,7 +100,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.113,
+    "Planning Time": 0.1,
     "Triggers": []
   }
 ]

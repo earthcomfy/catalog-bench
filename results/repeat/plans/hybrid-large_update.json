@@ -1,11 +1,11 @@
 [
   {
-    "Execution Time": 2.722,
+    "Execution Time": 1.804,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 2.714,
-      "Actual Total Time": 2.715,
+      "Actual Startup Time": 1.8,
+      "Actual Total Time": 1.801,
       "Alias": "products",
       "Async Capable": false,
       "Local Dirtied Blocks": 0,
@@ -16,6 +16,9 @@
       "Local Written Blocks": 0,
       "Node Type": "ModifyTable",
       "Operation": "Update",
+      "Output": [
+        "id"
+      ],
       "Parallel Aware": false,
       "Plan Rows": 1,
       "Plan Width": 38,
@@ -23,11 +26,11 @@
         {
           "Actual Loops": 1,
           "Actual Rows": 1,
-          "Actual Startup Time": 0.869,
-          "Actual Total Time": 0.87,
+          "Actual Startup Time": 0.682,
+          "Actual Total Time": 0.683,
           "Alias": "products",
           "Async Capable": false,
-          "Index Cond": "(id = '267584'::bigint)",
+          "Index Cond": "(products.id = '267584'::bigint)",
           "Index Name": "products_pkey",
           "Local Dirtied Blocks": 0,
           "Local Hit Blocks": 0,
@@ -36,6 +39,10 @@
           "Local Read Blocks": 0,
           "Local Written Blocks": 0,
           "Node Type": "Index Scan",
+          "Output": [
+            "jsonb_set(attrs, '{reviews}'::text[], to_jsonb((((attrs #>> '{reviews}'::text[]))::integer + 1)), false)",
+            "ctid"
+          ],
           "Parallel Aware": false,
           "Parent Relationship": "Outer",
           "Plan Rows": 1,
@@ -43,9 +50,10 @@
           "Relation Name": "products",
           "Rows Removed by Index Recheck": 0,
           "Scan Direction": "Forward",
+          "Schema": "hybrid",
           "Shared Dirtied Blocks": 0,
           "Shared Hit Blocks": 27,
-          "Shared I/O Read Time": 0.816,
+          "Shared I/O Read Time": 0.647,
           "Shared I/O Write Time": 0.0,
           "Shared Read Blocks": 8,
           "Shared Written Blocks": 0,
@@ -61,11 +69,12 @@
         }
       ],
       "Relation Name": "products",
+      "Schema": "hybrid",
       "Shared Dirtied Blocks": 14,
-      "Shared Hit Blocks": 69,
-      "Shared I/O Read Time": 2.082,
-      "Shared I/O Write Time": 0.378,
-      "Shared Read Blocks": 19,
+      "Shared Hit Blocks": 71,
+      "Shared I/O Read Time": 1.337,
+      "Shared I/O Write Time": 0.273,
+      "Shared Read Blocks": 17,
       "Shared Written Blocks": 1,
       "Startup Cost": 0.42,
       "Temp I/O Read Time": 0.0,
@@ -95,7 +104,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.035,
+    "Planning Time": 0.01,
     "Triggers": []
   }
 ]

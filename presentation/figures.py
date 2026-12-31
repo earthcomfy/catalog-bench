@@ -89,7 +89,7 @@ def version(run):
 
 def subtitle(run):
     smoke = "Smoke test · " if run["meta"]["smoke"] else ""
-    return f"{smoke}{population(run)}  ·  5 schema designs  ·  {version(run)}"
+    return f"{smoke}{population(run)}  ·  {len(DESIGNS)} schema designs  ·  {version(run)}"
 
 
 def relative(run, d, w):
@@ -116,35 +116,35 @@ class Figure:
 
     def bars(self, run, w, y, title, order=None):
         self.line(56, y, 1144)
-        self.text(56, y + 78, title, 49, INK, 630, tracking=-1.55)
-        self.text(1143, y + 75, "Median time", 32, MUTED, 500, "end", tracking=-0.45)
+        self.text(56, y + 60, title, 45, INK, 630, tracking=-1.55)
+        self.text(1143, y + 58, "Median time", 32, MUTED, 500, "end", tracking=-0.45)
         for i, d in enumerate(order or ranks(run, w)):
-            cy = y + 148 + i * 72
+            cy = y + 109 + i * 50
             ratio = relative(run, d, w)
             best = ratio == 1
             color = CORAL if best else "#84878a"
             self.text(
                 56,
-                cy + 13,
+                cy + 12,
                 DESIGNS[d][0],
-                38,
+                35,
                 INK if best else TEXT,
                 620 if best else 485,
                 tracking=-0.95,
             )
             self.body.append(
-                f'<rect x="388" y="{cy - 17}" width="487" height="34" fill="#242527" rx="4"/>'
-                f'<rect data-design="{d}" x="388" y="{cy - 17}" width="{487 * ratio:.7f}" height="34" fill="{color}" rx="{4 if 487 * ratio >= 1 else 0}"/>'
+                f'<rect x="451" y="{cy - 14}" width="427" height="28" fill="#242527" rx="4"/>'
+                f'<rect data-design="{d}" x="451" y="{cy - 14}" width="{427 * ratio:.7f}" height="28" fill="{color}" rx="{4 if 427 * ratio >= 1 else 0}"/>'
             )
             if ratio < 0.001:
                 label = f"{ratio * 100:.3f}%" if ratio >= 0.00001 else "<0.001%"
-                self.text(400, cy + 10, label + " of fastest", 30, "#c7c9cb", 520, tracking=-0.4)
+                self.text(464, cy + 9, label + " of fastest", 26, "#c7c9cb", 520, tracking=-0.4)
             time = micros(median_us(run, d, w))
             self.text(
                 1143,
-                cy + 13,
+                cy + 12,
                 time,
-                min(39, 400 / len(time)),
+                min(36, 402 / len(time)),
                 HOT if best else TEXT,
                 500,
                 "end",
@@ -161,17 +161,17 @@ class Figure:
         return svg
 
 
-def chart_figure(run, title):
-    fig = Figure(1200, 1500, title)
-    fig.text(54, 99, title, 72, INK, 660, tracking=-3)
+def chart_figure(run, title, height=1500):
+    fig = Figure(1200, height, title)
+    fig.text(54, 86, title, 72, INK, 660, tracking=-3)
     fig.text(
-        56, 162, subtitle(run), 31 if run["meta"]["smoke"] else 35, "#babcbe", 450, tracking=-0.6
+        56, 145, subtitle(run), 31 if run["meta"]["smoke"] else 35, "#babcbe", 450, tracking=-0.6
     )
     fig.text(
         56,
-        224,
+        194,
         "Longer bars are faster. Speed = fastest median ÷ each median.",
-        36,
+        35,
         "#cbccce",
         480,
         tracking=-0.68,
@@ -179,86 +179,94 @@ def chart_figure(run, title):
     return fig
 
 
+def brand_scope(run):
+    counts = run["checks"]["reads"]["rel"]["selective"]
+    lo, hi = min(counts), max(counts)
+    span = f"{lo:,}–{hi:,}" if lo != hi else f"{lo:,}"
+    unit = "match" if hi == 1 else "matches"
+    return f"Only {len(counts)} low-frequency brands · {span} {unit} per brand"
+
+
+def warmed_ids(run):
+    return len({p[0] for p in run["trace"]["point"]})
+
+
+def run_label(run, index):
+    return f"Run {index + 1} · {run['meta']['run_id'][:8]}"
+
+
 def share_chart(run):
     fig = chart_figure(run, "PostgreSQL JSONB vs Relational")
-    fig.bars(run, "point", 264, "Full product by ID")
-    fig.bars(run, "selective", 763, "Count by brand")
-    fig.line(56, 1260, 1144)
-    trials = run["meta"]["trials"]
-    count = len({p[0] for p in run["trace"]["point"]})
-    label = "Five" if trials == 5 else str(trials)
+    fig.bars(run, "point", 223, "Full product by ID")
+    fig.bars(run, "selective", 718, "Count by brand")
+    fig.line(56, 1213, 1144)
     fig.text(
         56,
-        1327,
-        f"Run 1  ·  One client  ·  {label} trials  ·  {count:,} warmed product IDs",
-        37,
+        1264,
+        f"{run_label(run, 0)}  ·  One client  ·  {run['meta']['trials']} trials  ·  {warmed_ids(run):,} warmed product IDs",
+        34,
         TEXT,
-        550,
-        tracking=-0.55,
+        560,
     )
+    fig.text(56, 1311, brand_scope(run), 34, TEXT)
+    fig.text(56, 1367, "By ID, plain JSONB returned a prebuilt document.", 34, "#b7b9bc", 440)
     fig.text(
-        56,
-        1392,
-        "By ID, plain JSONB returned a prebuilt document.",
-        37,
-        "#b7b9bc",
-        440,
-        tracking=-0.58,
+        56, 1413, "One relational layout rebuilt that product with four joins.", 34, "#b7b9bc", 440
     )
-    fig.text(
-        56,
-        1444,
-        "Relational rebuilt the same product with four joins.",
-        37,
-        "#b7b9bc",
-        440,
-        tracking=-0.58,
-    )
+    fig.text(56, 1460, "Close rankings can change from trial to trial.", 34, TEXT)
     return fig.svg()
 
 
 def selected_chart(runs, w, index):
-    title = WORKLOADS[w][0]
-    if len(runs) == 2:
-        fig = chart_figure(runs[0], title)
-        for i, run in enumerate(runs):
-            fig.bars(run, w, 264 + i * 499, f"Run {i + 1}", ranks(runs[0], w))
-        y = 1260
-    else:
-        fig = Figure(1200, 900, title)
-        fig.text(54, 99, title, 68, INK, 660, tracking=-2)
-        fig.text(56, 162, subtitle(runs[0]), 31 if runs[0]["meta"]["smoke"] else 35, TEXT)
-        fig.bars(runs[0], w, 210, f"Run {index + 1}")
-        y = 710
-        fig.text(56, 835, "Longer bars are faster. Speed = fastest median ÷ each median.", 36, TEXT)
+    compare = len(runs) == 2
+    fig = chart_figure(runs[0], WORKLOADS[w][0], 1500 if compare else 1005)
+    y = 223
+    for i, run in enumerate(runs):
+        fig.bars(run, w, y, run_label(run, i if compare else index), ranks(runs[0], w))
+        y += 495
     fig.line(56, y, 1144)
     stats = runs[0]["stats"]["rel", w]
     fig.text(
         56,
-        y + 67,
+        y + 56,
         f"One client  ·  {stats['trials']} trials  ·  {stats['n']:,} samples per design per run",
-        36,
+        35,
         TEXT,
     )
-    if len(runs) > 1:
-        fig.text(56, y + 130, "Each run uses its own fastest median as the baseline.", 35, MUTED)
-        fig.text(56, y + 185, "Rows follow the order of run 1.", 35, MUTED)
+    notes = []
+    if w == "selective":
+        notes.extend(
+            f"Run {i + 1} · {brand_scope(r)}" if compare else brand_scope(r)
+            for i, r in enumerate(runs)
+        )
+    elif w == "point":
+        notes.extend(
+            [
+                f"Each run reused {warmed_ids(runs[0])} warmed product IDs.",
+                "Plain JSONB stored the product. Four joins rebuilt it on demand.",
+            ]
+        )
+    if compare:
+        notes.append("Each run has its own baseline. Rows follow run 1.")
+    notes.append("Close rankings can change from trial to trial.")
+    for i, note in enumerate(notes):
+        fig.text(56, y + 109 + i * 44, note, 33, MUTED)
     return fig.svg(standalone=False)
 
 
 def matrix_chart(runs):
-    fig = Figure(1900, 1330, "PostgreSQL JSONB vs Relational · All workloads")
+    fig = Figure(2720, 1330, "PostgreSQL JSONB vs Relational · All workloads")
     fig.text(70, 126, "PostgreSQL JSONB vs Relational", 76, INK, 645, tracking=-3)
     fig.text(72, 200, subtitle(runs[0]) + "  ·  One client", 36, TEXT, 450)
-    key = "Run 1 / Run 2" if len(runs) > 1 else "Run 1"
+    key = "  /  ".join(run_label(r, i) for i, r in enumerate(runs))
     fig.text(72, 278, f"Median latency  ·  {key}  ·  Lower is faster", 34, MUTED)
-    fig.line(72, 319, 1828)
+    fig.line(72, 319, 2648)
     for i, (name, _) in enumerate(DESIGNS.values()):
-        fig.text(630 + 266 * i, 391, name, 29, TEXT, 570, "middle")
+        fig.text(630 + 266 * i, 391, name, 24, TEXT, 570, "middle")
     fig.text(72, 391, "Workload", 29, TEXT, 570)
     for row, (w, (label, _)) in enumerate(WORKLOADS.items()):
         y = 416 + 85 * row
-        fig.line(72, y, 1828)
+        fig.line(72, y, 2648)
         unit, scale = ("ms", 1000) if w in ("selective", "broad", "nested", "range") else ("µs", 1)
         fig.text(72, y + 52, label, 28, TEXT)
         fig.text(475, y + 52, unit, 25, MUTED, 500, "end", MONO)
@@ -271,11 +279,12 @@ def matrix_chart(runs):
                     fig.body.append(
                         f'<rect x="{center - 48}" y="{y + 66}" width="96" height="4" fill="{CORAL}"/>'
                     )
+                value = f"{median_us(r, d, w) / scale:.3g}"
                 fig.text(
                     center,
                     y + 52,
-                    f"{median_us(r, d, w) / scale:.3g}",
-                    26,
+                    value,
+                    min(26, 176 / len(value)),
                     HOT if best else TEXT,
                     500,
                     "middle",
@@ -283,11 +292,11 @@ def matrix_chart(runs):
                 )
             if len(runs) > 1:
                 fig.text(x, y + 52, "/", 24, MUTED, 400, "middle")
-    fig.line(72, 1096, 1828)
+    fig.line(72, 1096, 2648)
     fig.text(
         72,
         1165,
-        "Underlines mark the lowest median per run. Small differences can reverse across trials.",
+        "Underlines mark the lowest unrounded median per run, including ties. Small differences can reverse across trials.",
         32,
         HOT,
         570,
@@ -295,7 +304,7 @@ def matrix_chart(runs):
     fig.text(
         72,
         1223,
-        f"ID lookups reused {len(runs[0]['trace']['point'])} warmed IDs. Plain JSONB stored the document. Relational rebuilt it with four joins.",
+        f"ID lookups reused {warmed_ids(runs[0])} warmed IDs. Plain JSONB stored the product. The four-join layout rebuilt it. Brand counts cover only {len(runs[0]['checks']['reads']['rel']['selective'])} low-frequency brands per run.",
         29,
         TEXT,
     )

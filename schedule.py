@@ -1,23 +1,43 @@
-"""Rotate design order and replay the same one-based probe IDs for warmup and timing."""
+"""Balanced within-workload design transitions and seeded probe schedules."""
+
+import random
 
 import workloads as w
 from model import DESIGNS
 
-VERSION = "equal-lag-v2"
-FIVE = ((1, 2, 3, 4, 5), (4, 5, 2, 3, 1), (3, 1, 5, 2, 4), (2, 4, 1, 5, 3), (5, 3, 4, 1, 2))
-FOUR = ((1, 2, 4, 3), (3, 4, 2, 1), (4, 1, 3, 2), (2, 3, 1, 4), (4, 3, 1, 2))
-TWO = ((1, 2), (2, 1))
+VERSION = "catalog-crossover-v3"
+TRIALS = 8
+TASKS = w.READS + w.WRITES
 
 
-def order(items, trial, offset):
-    shift = (trial + offset) % len(items)
-    return items[shift:] + items[:shift]
+def shuffled(items, seed):
+    data = list(items)
+    random.Random(seed).shuffle(data)
+    return data
 
 
-def probes(task, trial, size):
+def order(items, trial, offset, seed=0):
+    """Williams rows for the eight designs. Rotate each phase's workload order."""
+    labels = shuffled(items, f"{seed}/labels/{offset}/{items}")
+    size = len(labels)
+    if items == DESIGNS:
+        shift = shuffled(range(size), f"{seed}/rows/{offset}")[trial]
+        return tuple(labels[(shift + i) % size] for i in (0, 1, -1, 2, -2, 3, -3, 4))
+    return labels[trial % size :] + labels[: trial % size]
+
+
+def probes(task, trial, size, seed=0):
+    """Share each permutation across designs, warm and time in that order."""
+    ids = range(1, size + 1)
     if task in w.WRITES or task == "point":
-        return tuple(range(1, size + 1))
-    return {2: TWO, 4: FOUR, 5: FIVE}[size][trial]
+        # Rotate a shuffled permutation across octiles. Never bind a long row to slot 64.
+        row = shuffled(ids, f"{seed}/trace/{task}")
+        step = shuffled(range(TRIALS), f"{seed}/offsets/{task}")[trial] * size // TRIALS
+        return row[step:] + row[:step]
+    cycle, slot = divmod(trial, size)
+    row = shuffled(ids, f"{seed}/cycle/{task}/{cycle}")
+    shift = shuffled(range(size), f"{seed}/shift/{task}/{cycle}")[slot]
+    return row[shift:] + row[:shift]
 
 
 def warm_kind(task):
@@ -26,12 +46,12 @@ def warm_kind(task):
     return "staged_lookup" if task == "insert" else "point"
 
 
-def expected(trace, trials):
+def expected(trace, trials, seed):
     for phase in (w.READS, w.WRITES):
         for trial in range(trials):
-            for task in order(phase, trial, 0):
-                ids = list(probes(task, trial, len(trace[task])))
-                for pos, d in enumerate(order(DESIGNS, trial, phase.index(task))):
+            for task in order(phase, trial, 0, seed):
+                ids = probes(task, trial, len(trace[task]), seed)
+                for pos, d in enumerate(order(DESIGNS, trial, TASKS.index(task), seed)):
                     yield {
                         "design": d,
                         "workload": task,

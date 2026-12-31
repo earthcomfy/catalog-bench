@@ -1,0 +1,3211 @@
+{
+  "arms": [
+    {
+      "checked": 28445,
+      "design": "plain",
+      "measured": {
+        "after": {
+          "analyze_count": 1,
+          "autoanalyze_count": 6,
+          "autovacuum_count": 6,
+          "bytes": 29319168,
+          "dead_tuples": 3216,
+          "hot": 68354,
+          "new_page": 16646,
+          "updates": 85000,
+          "vacuum_count": 1,
+          "wal": 168163520
+        },
+        "autovacuums": 6,
+        "before": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 27254784,
+          "dead_tuples": 2097,
+          "hot": 3321,
+          "new_page": 1679,
+          "updates": 5000,
+          "vacuum_count": 1,
+          "wal": 130553104
+        },
+        "samples": [
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 27680768,
+            "dead_tuples": 2097,
+            "hot": 3321,
+            "new_page": 1679,
+            "ns": 251936417,
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 135523128
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 28622848,
+            "dead_tuples": 2097,
+            "hot": 3321,
+            "new_page": 1679,
+            "ns": 512361875,
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 138572536
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 1,
+            "bytes": 28884992,
+            "dead_tuples": 137,
+            "hot": 3321,
+            "new_page": 1679,
+            "ns": 767104708,
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 140922272
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 29106176,
+            "dead_tuples": 5768,
+            "hot": 12436,
+            "new_page": 4948,
+            "ns": 1023984625,
+            "updates": 17384,
+            "vacuum_count": 1,
+            "wal": 143108944
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 29188096,
+            "dead_tuples": 5768,
+            "hot": 12436,
+            "new_page": 4948,
+            "ns": 1284214292,
+            "updates": 17384,
+            "vacuum_count": 1,
+            "wal": 144755152
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 2,
+            "bytes": 29196288,
+            "dead_tuples": 151,
+            "hot": 12436,
+            "new_page": 4948,
+            "ns": 1541018208,
+            "updates": 17384,
+            "vacuum_count": 1,
+            "wal": 145717296
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 29196288,
+            "dead_tuples": 431,
+            "hot": 12436,
+            "new_page": 4948,
+            "ns": 1799688417,
+            "updates": 17384,
+            "vacuum_count": 1,
+            "wal": 147347344
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 29196288,
+            "dead_tuples": 3655,
+            "hot": 22312,
+            "new_page": 7440,
+            "ns": 2054031333,
+            "updates": 29752,
+            "vacuum_count": 1,
+            "wal": 148846032
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 29204480,
+            "dead_tuples": 3655,
+            "hot": 22312,
+            "new_page": 7440,
+            "ns": 2312266958,
+            "updates": 29752,
+            "vacuum_count": 1,
+            "wal": 150026064
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 3,
+            "bytes": 29286400,
+            "dead_tuples": 163,
+            "hot": 22312,
+            "new_page": 7440,
+            "ns": 2563648458,
+            "updates": 29752,
+            "vacuum_count": 1,
+            "wal": 151761016
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 29294592,
+            "dead_tuples": 640,
+            "hot": 22312,
+            "new_page": 7440,
+            "ns": 2814942583,
+            "updates": 29752,
+            "vacuum_count": 1,
+            "wal": 153241288
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 29302784,
+            "dead_tuples": 4401,
+            "hot": 34413,
+            "new_page": 10023,
+            "ns": 3065424083,
+            "updates": 44436,
+            "vacuum_count": 1,
+            "wal": 154410160
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 29302784,
+            "dead_tuples": 4401,
+            "hot": 34413,
+            "new_page": 10023,
+            "ns": 3323857083,
+            "updates": 44436,
+            "vacuum_count": 1,
+            "wal": 155537536
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 4,
+            "bytes": 29302784,
+            "dead_tuples": 155,
+            "hot": 34413,
+            "new_page": 10023,
+            "ns": 3583472333,
+            "updates": 44436,
+            "vacuum_count": 1,
+            "wal": 157231560
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 4,
+            "autovacuum_count": 4,
+            "bytes": 29310976,
+            "dead_tuples": 618,
+            "hot": 34413,
+            "new_page": 10023,
+            "ns": 3841979042,
+            "updates": 44436,
+            "vacuum_count": 1,
+            "wal": 158770352
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 4,
+            "autovacuum_count": 4,
+            "bytes": 29310976,
+            "dead_tuples": 4327,
+            "hot": 46323,
+            "new_page": 12572,
+            "ns": 4100352750,
+            "updates": 58895,
+            "vacuum_count": 1,
+            "wal": 159934520
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 4,
+            "autovacuum_count": 4,
+            "bytes": 29310976,
+            "dead_tuples": 4327,
+            "hot": 46323,
+            "new_page": 12572,
+            "ns": 4352140417,
+            "updates": 58895,
+            "vacuum_count": 1,
+            "wal": 160887688
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 5,
+            "autovacuum_count": 5,
+            "bytes": 29310976,
+            "dead_tuples": 650,
+            "hot": 46323,
+            "new_page": 12572,
+            "ns": 4611171875,
+            "updates": 58895,
+            "vacuum_count": 1,
+            "wal": 162526016
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 5,
+            "autovacuum_count": 5,
+            "bytes": 29310976,
+            "dead_tuples": 650,
+            "hot": 46323,
+            "new_page": 12572,
+            "ns": 4866433375,
+            "updates": 58895,
+            "vacuum_count": 1,
+            "wal": 163905288
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 5,
+            "autovacuum_count": 5,
+            "bytes": 29319168,
+            "dead_tuples": 4327,
+            "hot": 58732,
+            "new_page": 15069,
+            "ns": 5125530875,
+            "updates": 73801,
+            "vacuum_count": 1,
+            "wal": 165082648
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 5,
+            "autovacuum_count": 5,
+            "bytes": 29319168,
+            "dead_tuples": 4327,
+            "hot": 58732,
+            "new_page": 15069,
+            "ns": 5382536250,
+            "updates": 73801,
+            "vacuum_count": 1,
+            "wal": 165684024
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 5,
+            "autovacuum_count": 6,
+            "bytes": 29319168,
+            "dead_tuples": 156,
+            "hot": 58732,
+            "new_page": 15069,
+            "ns": 5642175333,
+            "updates": 73801,
+            "vacuum_count": 1,
+            "wal": 167036040
+          }
+        ],
+        "summary": {
+          "by_operation": {
+            "five": {
+              "calls": 16000,
+              "max_ns": 12381375,
+              "p50_ns": 32041,
+              "p95_ns": 47708,
+              "p99_ns": 104792
+            },
+            "point": {
+              "calls": 64000,
+              "max_ns": 42680125,
+              "p50_ns": 30458,
+              "p95_ns": 46750,
+              "p99_ns": 103500
+            },
+            "update": {
+              "calls": 80000,
+              "max_ns": 48540917,
+              "p50_ns": 90209,
+              "p95_ns": 195584,
+              "p99_ns": 331500
+            }
+          },
+          "calls": 160000,
+          "elapsed_ns": 5861492167,
+          "errors": 0,
+          "intervals": [
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 4000,
+                  "max_ns": 12381375,
+                  "p50_ns": 32334,
+                  "p95_ns": 52084,
+                  "p99_ns": 131625
+                },
+                "point": {
+                  "calls": 16000,
+                  "max_ns": 42680125,
+                  "p50_ns": 30958,
+                  "p95_ns": 53542,
+                  "p99_ns": 144417
+                },
+                "update": {
+                  "calls": 20000,
+                  "max_ns": 48540917,
+                  "p50_ns": 94000,
+                  "p95_ns": 227084,
+                  "p99_ns": 464125
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1704371500,
+              "max_ns": 48540917,
+              "ops_s": 23469.062,
+              "p50_ns": 79416,
+              "p95_ns": 179042,
+              "p99_ns": 346750
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 3999,
+                  "max_ns": 983500,
+                  "p50_ns": 31542,
+                  "p95_ns": 44583,
+                  "p99_ns": 73625
+                },
+                "point": {
+                  "calls": 15999,
+                  "max_ns": 803833,
+                  "p50_ns": 29958,
+                  "p95_ns": 43042,
+                  "p99_ns": 66583
+                },
+                "update": {
+                  "calls": 20002,
+                  "max_ns": 1521959,
+                  "p50_ns": 88750,
+                  "p95_ns": 161167,
+                  "p99_ns": 262333
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1333944000,
+              "max_ns": 1521959,
+              "ops_s": 29986.266,
+              "p50_ns": 78083,
+              "p95_ns": 125333,
+              "p99_ns": 221250
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 4002,
+                  "max_ns": 414750,
+                  "p50_ns": 32083,
+                  "p95_ns": 45166,
+                  "p99_ns": 73958
+                },
+                "point": {
+                  "calls": 15999,
+                  "max_ns": 565791,
+                  "p50_ns": 30459,
+                  "p95_ns": 43833,
+                  "p99_ns": 67084
+                },
+                "update": {
+                  "calls": 19999,
+                  "max_ns": 1163084,
+                  "p50_ns": 89417,
+                  "p95_ns": 169834,
+                  "p99_ns": 270875
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1349203125,
+              "max_ns": 1163084,
+              "ops_s": 29647.13,
+              "p50_ns": 77875,
+              "p95_ns": 131958,
+              "p99_ns": 223208
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 3999,
+                  "max_ns": 618500,
+                  "p50_ns": 32166,
+                  "p95_ns": 53083,
+                  "p99_ns": 132042
+                },
+                "point": {
+                  "calls": 16002,
+                  "max_ns": 569084,
+                  "p50_ns": 30541,
+                  "p95_ns": 50292,
+                  "p99_ns": 122459
+                },
+                "update": {
+                  "calls": 19999,
+                  "max_ns": 4853375,
+                  "p50_ns": 90208,
+                  "p95_ns": 209750,
+                  "p99_ns": 348167
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1473973542,
+              "max_ns": 4853375,
+              "ops_s": 27137.529,
+              "p50_ns": 79209,
+              "p95_ns": 166459,
+              "p99_ns": 288292
+            }
+          ],
+          "max_ns": 48540917,
+          "ops_s": 27296.804,
+          "p50_ns": 78750,
+          "p95_ns": 153667,
+          "p99_ns": 269584
+        },
+        "wal_bytes": 37610416
+      },
+      "rows": 50000,
+      "settings": {
+        "autovacuum": "on",
+        "autovacuum_naptime": "1",
+        "autovacuum_vacuum_scale_factor": "0.05",
+        "fsync": "on",
+        "full_page_writes": "on",
+        "gin_pending_list_limit": "4096",
+        "server_version_num": "170012",
+        "synchronous_commit": "on"
+      },
+      "sha256": "e06c003a244c1bf2b568a07f8ec21f9e9d2b9390386a5bca3f54a76a104c98f5",
+      "warm": {
+        "after": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 27254784,
+          "dead_tuples": 2097,
+          "hot": 3321,
+          "new_page": 1679,
+          "updates": 5000,
+          "vacuum_count": 1,
+          "wal": 130553104
+        },
+        "autovacuums": 0,
+        "before": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 26279936,
+          "dead_tuples": 0,
+          "hot": 0,
+          "new_page": 0,
+          "updates": 0,
+          "vacuum_count": 1,
+          "wal": 114180576
+        },
+        "samples": [
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 26689536,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 249670666,
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 122096240
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 27197440,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 507498958,
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 129562216
+          }
+        ],
+        "summary": {
+          "by_operation": {
+            "five": {
+              "calls": 1000,
+              "max_ns": 593208,
+              "p50_ns": 31084,
+              "p95_ns": 41125,
+              "p99_ns": 70542
+            },
+            "point": {
+              "calls": 4000,
+              "max_ns": 2989500,
+              "p50_ns": 30875,
+              "p95_ns": 150833,
+              "p99_ns": 1302542
+            },
+            "update": {
+              "calls": 5000,
+              "max_ns": 3543458,
+              "p50_ns": 92709,
+              "p95_ns": 324708,
+              "p99_ns": 1486125
+            }
+          },
+          "calls": 10000,
+          "elapsed_ns": 551714583,
+          "errors": 0,
+          "intervals": [
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 250,
+                  "max_ns": 593208,
+                  "p50_ns": 31417,
+                  "p95_ns": 55500,
+                  "p99_ns": 173666
+                },
+                "point": {
+                  "calls": 1000,
+                  "max_ns": 2989500,
+                  "p50_ns": 36292,
+                  "p95_ns": 367834,
+                  "p99_ns": 1550750
+                },
+                "update": {
+                  "calls": 1250,
+                  "max_ns": 3543458,
+                  "p50_ns": 106083,
+                  "p95_ns": 403042,
+                  "p99_ns": 1600459
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 191624500,
+              "max_ns": 3543458,
+              "ops_s": 13046.348,
+              "p50_ns": 90292,
+              "p95_ns": 361542,
+              "p99_ns": 1542209
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 251,
+                  "max_ns": 45125,
+                  "p50_ns": 29458,
+                  "p95_ns": 38875,
+                  "p99_ns": 44042
+                },
+                "point": {
+                  "calls": 1003,
+                  "max_ns": 1588791,
+                  "p50_ns": 29667,
+                  "p95_ns": 123292,
+                  "p99_ns": 692250
+                },
+                "update": {
+                  "calls": 1246,
+                  "max_ns": 2937291,
+                  "p50_ns": 91917,
+                  "p95_ns": 453250,
+                  "p99_ns": 1522875
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 137231333,
+              "max_ns": 2937291,
+              "ops_s": 18217.414,
+              "p50_ns": 79375,
+              "p95_ns": 249000,
+              "p99_ns": 1446584
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 247,
+                  "max_ns": 48666,
+                  "p50_ns": 31333,
+                  "p95_ns": 39209,
+                  "p99_ns": 44708
+                },
+                "point": {
+                  "calls": 1000,
+                  "max_ns": 1409917,
+                  "p50_ns": 30167,
+                  "p95_ns": 43166,
+                  "p99_ns": 224750
+                },
+                "update": {
+                  "calls": 1253,
+                  "max_ns": 2861917,
+                  "p50_ns": 91083,
+                  "p95_ns": 277041,
+                  "p99_ns": 1323750
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 113658750,
+              "max_ns": 2861917,
+              "ops_s": 21995.667,
+              "p50_ns": 76458,
+              "p95_ns": 200958,
+              "p99_ns": 1037875
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 252,
+                  "max_ns": 58083,
+                  "p50_ns": 31791,
+                  "p95_ns": 42292,
+                  "p99_ns": 52084
+                },
+                "point": {
+                  "calls": 997,
+                  "max_ns": 814875,
+                  "p50_ns": 30208,
+                  "p95_ns": 43500,
+                  "p99_ns": 62834
+                },
+                "update": {
+                  "calls": 1251,
+                  "max_ns": 3135625,
+                  "p50_ns": 90916,
+                  "p95_ns": 255458,
+                  "p99_ns": 1038250
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 109200000,
+              "max_ns": 3135625,
+              "ops_s": 22893.773,
+              "p50_ns": 70625,
+              "p95_ns": 170750,
+              "p99_ns": 545667
+            }
+          ],
+          "max_ns": 3543458,
+          "ops_s": 18125.314,
+          "p50_ns": 81209,
+          "p95_ns": 254750,
+          "p99_ns": 1346875
+        },
+        "wal_bytes": 16372528
+      }
+    },
+    {
+      "checked": 28445,
+      "design": "gin",
+      "measured": {
+        "after": {
+          "analyze_count": 1,
+          "autoanalyze_count": 3,
+          "autovacuum_count": 3,
+          "bytes": 45948928,
+          "dead_tuples": 28577,
+          "hot": 0,
+          "new_page": 9123,
+          "pending": [
+            210,
+            7861
+          ],
+          "updates": 85000,
+          "vacuum_count": 1,
+          "wal": 224405704
+        },
+        "autovacuums": 3,
+        "before": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 35004416,
+          "dead_tuples": 5000,
+          "hot": 0,
+          "new_page": 1709,
+          "pending": [
+            136,
+            5000
+          ],
+          "updates": 5000,
+          "vacuum_count": 1,
+          "wal": 132395328
+        },
+        "samples": [
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 36257792,
+            "dead_tuples": 5000,
+            "hot": 0,
+            "new_page": 1709,
+            "ns": 256978750,
+            "pending": [
+              200,
+              7199
+            ],
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 136776184
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 37478400,
+            "dead_tuples": 5000,
+            "hot": 0,
+            "new_page": 1709,
+            "ns": 514703584,
+            "pending": [
+              265,
+              9548
+            ],
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 140434328
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 38502400,
+            "dead_tuples": 5000,
+            "hot": 0,
+            "new_page": 1709,
+            "ns": 772484834,
+            "pending": [
+              346,
+              12553
+            ],
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 145111336
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 39444480,
+            "dead_tuples": 15147,
+            "hot": 0,
+            "new_page": 3198,
+            "ns": 1024222125,
+            "pending": [
+              423,
+              15456
+            ],
+            "updates": 15147,
+            "vacuum_count": 1,
+            "wal": 149365016
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 40181760,
+            "dead_tuples": 15147,
+            "hot": 0,
+            "new_page": 3198,
+            "ns": 1276566417,
+            "pending": [
+              481,
+              17562
+            ],
+            "updates": 15147,
+            "vacuum_count": 1,
+            "wal": 152295552
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 41156608,
+            "dead_tuples": 15147,
+            "hot": 0,
+            "new_page": 3198,
+            "ns": 1536725167,
+            "pending": [
+              580,
+              21175
+            ],
+            "updates": 15147,
+            "vacuum_count": 1,
+            "wal": 156453216
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 1,
+            "bytes": 41549824,
+            "dead_tuples": 142,
+            "hot": 0,
+            "new_page": 3198,
+            "ns": 1787225084,
+            "pending": [
+              388,
+              14253
+            ],
+            "updates": 15147,
+            "vacuum_count": 1,
+            "wal": 162839224
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 41549824,
+            "dead_tuples": 25661,
+            "hot": 0,
+            "new_page": 4748,
+            "ns": 2045864500,
+            "pending": [
+              482,
+              17784
+            ],
+            "updates": 27143,
+            "vacuum_count": 1,
+            "wal": 165395280
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 41566208,
+            "dead_tuples": 25661,
+            "hot": 0,
+            "new_page": 4748,
+            "ns": 2306151334,
+            "pending": [
+              581,
+              21552
+            ],
+            "updates": 27143,
+            "vacuum_count": 1,
+            "wal": 168483480
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 42213376,
+            "dead_tuples": 25661,
+            "hot": 0,
+            "new_page": 4748,
+            "ns": 2562282542,
+            "pending": [
+              684,
+              25423
+            ],
+            "updates": 27143,
+            "vacuum_count": 1,
+            "wal": 171664288
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 43311104,
+            "dead_tuples": 25661,
+            "hot": 0,
+            "new_page": 4748,
+            "ns": 2815357334,
+            "pending": [
+              782,
+              29108
+            ],
+            "updates": 27143,
+            "vacuum_count": 1,
+            "wal": 174922104
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 44367872,
+            "dead_tuples": 40230,
+            "hot": 0,
+            "new_page": 5055,
+            "ns": 3073261459,
+            "pending": [
+              881,
+              32763
+            ],
+            "updates": 41712,
+            "vacuum_count": 1,
+            "wal": 177955624
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 45244416,
+            "dead_tuples": 40230,
+            "hot": 0,
+            "new_page": 5055,
+            "ns": 3333298084,
+            "pending": [
+              475,
+              17795
+            ],
+            "updates": 41712,
+            "vacuum_count": 1,
+            "wal": 182416232
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 2,
+            "bytes": 45555712,
+            "dead_tuples": 139,
+            "hot": 0,
+            "new_page": 5055,
+            "ns": 3588629250,
+            "pending": [
+              25,
+              911
+            ],
+            "updates": 41712,
+            "vacuum_count": 1,
+            "wal": 190443112
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 45613056,
+            "dead_tuples": 19864,
+            "hot": 0,
+            "new_page": 5055,
+            "ns": 3839487709,
+            "pending": [
+              117,
+              4413
+            ],
+            "updates": 41712,
+            "vacuum_count": 1,
+            "wal": 193295608
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 45686784,
+            "dead_tuples": 33092,
+            "hot": 0,
+            "new_page": 6908,
+            "ns": 4099488042,
+            "pending": [
+              223,
+              8362
+            ],
+            "updates": 54940,
+            "vacuum_count": 1,
+            "wal": 195978744
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 45727744,
+            "dead_tuples": 33092,
+            "hot": 0,
+            "new_page": 6908,
+            "ns": 4355793709,
+            "pending": [
+              314,
+              11747
+            ],
+            "updates": 54940,
+            "vacuum_count": 1,
+            "wal": 198626864
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 45727744,
+            "dead_tuples": 33092,
+            "hot": 0,
+            "new_page": 6908,
+            "ns": 4614258459,
+            "pending": [
+              412,
+              15437
+            ],
+            "updates": 54940,
+            "vacuum_count": 1,
+            "wal": 201622168
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 45727744,
+            "dead_tuples": 33092,
+            "hot": 0,
+            "new_page": 6908,
+            "ns": 4872441417,
+            "pending": [
+              517,
+              19433
+            ],
+            "updates": 54940,
+            "vacuum_count": 1,
+            "wal": 204979640
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 3,
+            "bytes": 45809664,
+            "dead_tuples": 114,
+            "hot": 0,
+            "new_page": 7145,
+            "ns": 5129362167,
+            "pending": [
+              355,
+              13328
+            ],
+            "updates": 69525,
+            "vacuum_count": 1,
+            "wal": 211615480
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 45842432,
+            "dead_tuples": 13102,
+            "hot": 0,
+            "new_page": 7145,
+            "ns": 5389112042,
+            "pending": [
+              449,
+              16822
+            ],
+            "updates": 69525,
+            "vacuum_count": 1,
+            "wal": 214420680
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 45842432,
+            "dead_tuples": 13102,
+            "hot": 0,
+            "new_page": 7145,
+            "ns": 5647478042,
+            "pending": [
+              17,
+              640
+            ],
+            "updates": 69525,
+            "vacuum_count": 1,
+            "wal": 220045256
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 45875200,
+            "dead_tuples": 13102,
+            "hot": 0,
+            "new_page": 7145,
+            "ns": 5905259667,
+            "pending": [
+              128,
+              4770
+            ],
+            "updates": 69525,
+            "vacuum_count": 1,
+            "wal": 222530928
+          }
+        ],
+        "summary": {
+          "by_operation": {
+            "five": {
+              "calls": 16000,
+              "max_ns": 6564417,
+              "p50_ns": 32541,
+              "p95_ns": 45792,
+              "p99_ns": 70458
+            },
+            "point": {
+              "calls": 64000,
+              "max_ns": 1404083,
+              "p50_ns": 30583,
+              "p95_ns": 43625,
+              "p99_ns": 67125
+            },
+            "update": {
+              "calls": 80000,
+              "max_ns": 60520125,
+              "p50_ns": 93291,
+              "p95_ns": 181917,
+              "p99_ns": 343000
+            }
+          },
+          "calls": 160000,
+          "elapsed_ns": 6112546125,
+          "errors": 0,
+          "intervals": [
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 3998,
+                  "max_ns": 6564417,
+                  "p50_ns": 32667,
+                  "p95_ns": 46833,
+                  "p99_ns": 76000
+                },
+                "point": {
+                  "calls": 16004,
+                  "max_ns": 1404083,
+                  "p50_ns": 30875,
+                  "p95_ns": 44875,
+                  "p99_ns": 71750
+                },
+                "update": {
+                  "calls": 19998,
+                  "max_ns": 11745875,
+                  "p50_ns": 97166,
+                  "p95_ns": 247041,
+                  "p99_ns": 1385334
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1857288041,
+              "max_ns": 11745875,
+              "ops_s": 21536.778,
+              "p50_ns": 81084,
+              "p95_ns": 186250,
+              "p99_ns": 713125
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 4001,
+                  "max_ns": 262375,
+                  "p50_ns": 32583,
+                  "p95_ns": 45417,
+                  "p99_ns": 67500
+                },
+                "point": {
+                  "calls": 15997,
+                  "max_ns": 607292,
+                  "p50_ns": 30500,
+                  "p95_ns": 43292,
+                  "p99_ns": 67125
+                },
+                "update": {
+                  "calls": 20002,
+                  "max_ns": 3185833,
+                  "p50_ns": 92458,
+                  "p95_ns": 162875,
+                  "p99_ns": 233791
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1368303500,
+              "max_ns": 3185833,
+              "ops_s": 29233.28,
+              "p50_ns": 80833,
+              "p95_ns": 133875,
+              "p99_ns": 194792
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 4001,
+                  "max_ns": 250000,
+                  "p50_ns": 32459,
+                  "p95_ns": 44542,
+                  "p99_ns": 64125
+                },
+                "point": {
+                  "calls": 15998,
+                  "max_ns": 388000,
+                  "p50_ns": 30500,
+                  "p95_ns": 43083,
+                  "p99_ns": 60666
+                },
+                "update": {
+                  "calls": 20001,
+                  "max_ns": 49731125,
+                  "p50_ns": 93541,
+                  "p95_ns": 174833,
+                  "p99_ns": 280125
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1479935709,
+              "max_ns": 49731125,
+              "ops_s": 27028.201,
+              "p50_ns": 80916,
+              "p95_ns": 142375,
+              "p99_ns": 223792
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 4000,
+                  "max_ns": 362708,
+                  "p50_ns": 32417,
+                  "p95_ns": 46167,
+                  "p99_ns": 75125
+                },
+                "point": {
+                  "calls": 16001,
+                  "max_ns": 292542,
+                  "p50_ns": 30417,
+                  "p95_ns": 43458,
+                  "p99_ns": 71834
+                },
+                "update": {
+                  "calls": 19999,
+                  "max_ns": 60520125,
+                  "p50_ns": 91292,
+                  "p95_ns": 146625,
+                  "p99_ns": 240333
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1407018875,
+              "max_ns": 60520125,
+              "ops_s": 28428.901,
+              "p50_ns": 80291,
+              "p95_ns": 116333,
+              "p99_ns": 201333
+            }
+          ],
+          "max_ns": 60520125,
+          "ops_s": 26175.672,
+          "p50_ns": 80667,
+          "p95_ns": 148500,
+          "p99_ns": 250167
+        },
+        "wal_bytes": 92010376
+      },
+      "rows": 50000,
+      "settings": {
+        "autovacuum": "on",
+        "autovacuum_naptime": "1",
+        "autovacuum_vacuum_scale_factor": "0.05",
+        "fsync": "on",
+        "full_page_writes": "on",
+        "gin_pending_list_limit": "4096",
+        "server_version_num": "170012",
+        "synchronous_commit": "on"
+      },
+      "sha256": "e06c003a244c1bf2b568a07f8ec21f9e9d2b9390386a5bca3f54a76a104c98f5",
+      "warm": {
+        "after": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 35004416,
+          "dead_tuples": 5000,
+          "hot": 0,
+          "new_page": 1709,
+          "pending": [
+            136,
+            5000
+          ],
+          "updates": 5000,
+          "vacuum_count": 1,
+          "wal": 132395328
+        },
+        "autovacuums": 0,
+        "before": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 32841728,
+          "dead_tuples": 0,
+          "hot": 0,
+          "new_page": 0,
+          "pending": [
+            0,
+            0
+          ],
+          "updates": 0,
+          "vacuum_count": 1,
+          "wal": 114180576
+        },
+        "samples": [
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 33570816,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 250192083,
+            "pending": [
+              44,
+              1528
+            ],
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 121862736
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 34086912,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 507300708,
+            "pending": [
+              75,
+              2721
+            ],
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 126173224
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 34832384,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 764939666,
+            "pending": [
+              123,
+              4525
+            ],
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 131282552
+          }
+        ],
+        "summary": {
+          "by_operation": {
+            "five": {
+              "calls": 1000,
+              "max_ns": 431000,
+              "p50_ns": 32042,
+              "p95_ns": 44041,
+              "p99_ns": 63709
+            },
+            "point": {
+              "calls": 4000,
+              "max_ns": 4480708,
+              "p50_ns": 31500,
+              "p95_ns": 154583,
+              "p99_ns": 1440625
+            },
+            "update": {
+              "calls": 5000,
+              "max_ns": 4888500,
+              "p50_ns": 99042,
+              "p95_ns": 1329625,
+              "p99_ns": 2409917
+            }
+          },
+          "calls": 10000,
+          "elapsed_ns": 817946833,
+          "errors": 0,
+          "intervals": [
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 251,
+                  "max_ns": 431000,
+                  "p50_ns": 32667,
+                  "p95_ns": 47125,
+                  "p99_ns": 154917
+                },
+                "point": {
+                  "calls": 1000,
+                  "max_ns": 4480708,
+                  "p50_ns": 37833,
+                  "p95_ns": 325917,
+                  "p99_ns": 1624916
+                },
+                "update": {
+                  "calls": 1249,
+                  "max_ns": 4888500,
+                  "p50_ns": 116833,
+                  "p95_ns": 516292,
+                  "p99_ns": 1828000
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 213991583,
+              "max_ns": 4888500,
+              "ops_s": 11682.702,
+              "p50_ns": 97500,
+              "p95_ns": 403416,
+              "p99_ns": 1666917
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 248,
+                  "max_ns": 60000,
+                  "p50_ns": 31708,
+                  "p95_ns": 43042,
+                  "p99_ns": 50875
+                },
+                "point": {
+                  "calls": 1000,
+                  "max_ns": 2899583,
+                  "p50_ns": 30709,
+                  "p95_ns": 136083,
+                  "p99_ns": 1370167
+                },
+                "update": {
+                  "calls": 1252,
+                  "max_ns": 4500417,
+                  "p50_ns": 99500,
+                  "p95_ns": 1483500,
+                  "p99_ns": 2771292
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 248818875,
+              "max_ns": 4500417,
+              "ops_s": 10047.469,
+              "p50_ns": 80584,
+              "p95_ns": 1309083,
+              "p99_ns": 2258583
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 251,
+                  "max_ns": 63709,
+                  "p50_ns": 31792,
+                  "p95_ns": 44584,
+                  "p99_ns": 52792
+                },
+                "point": {
+                  "calls": 999,
+                  "max_ns": 1990500,
+                  "p50_ns": 30750,
+                  "p95_ns": 43417,
+                  "p99_ns": 1152042
+                },
+                "update": {
+                  "calls": 1250,
+                  "max_ns": 4188959,
+                  "p50_ns": 97750,
+                  "p95_ns": 1360416,
+                  "p99_ns": 2636667
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 197410125,
+              "max_ns": 4188959,
+              "ops_s": 12663.991,
+              "p50_ns": 76584,
+              "p95_ns": 1038959,
+              "p99_ns": 1863208
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 250,
+                  "max_ns": 78542,
+                  "p50_ns": 31542,
+                  "p95_ns": 42542,
+                  "p99_ns": 53083
+                },
+                "point": {
+                  "calls": 1001,
+                  "max_ns": 1526458,
+                  "p50_ns": 29750,
+                  "p95_ns": 42125,
+                  "p99_ns": 54375
+                },
+                "update": {
+                  "calls": 1249,
+                  "max_ns": 4299334,
+                  "p50_ns": 94625,
+                  "p95_ns": 1155959,
+                  "p99_ns": 1909750
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 157726250,
+              "max_ns": 4299334,
+              "ops_s": 15850.247,
+              "p50_ns": 76667,
+              "p95_ns": 358500,
+              "p99_ns": 1526458
+            }
+          ],
+          "max_ns": 4888500,
+          "ops_s": 12225.734,
+          "p50_ns": 85375,
+          "p95_ns": 931542,
+          "p99_ns": 1711542
+        },
+        "wal_bytes": 18214752
+      }
+    },
+    {
+      "checked": 28445,
+      "design": "gin",
+      "measured": {
+        "after": {
+          "analyze_count": 1,
+          "autoanalyze_count": 4,
+          "autovacuum_count": 4,
+          "bytes": 45170688,
+          "dead_tuples": 20616,
+          "hot": 0,
+          "new_page": 10321,
+          "pending": [
+            450,
+            16970
+          ],
+          "updates": 85000,
+          "vacuum_count": 1,
+          "wal": 227836808
+        },
+        "autovacuums": 4,
+        "before": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 34996224,
+          "dead_tuples": 5000,
+          "hot": 0,
+          "new_page": 1711,
+          "pending": [
+            137,
+            5000
+          ],
+          "updates": 5000,
+          "vacuum_count": 1,
+          "wal": 132389632
+        },
+        "samples": [
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 36175872,
+            "dead_tuples": 5000,
+            "hot": 0,
+            "new_page": 1711,
+            "ns": 254264250,
+            "pending": [
+              203,
+              7362
+            ],
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 136994888
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 37453824,
+            "dead_tuples": 5000,
+            "hot": 0,
+            "new_page": 1711,
+            "ns": 510346875,
+            "pending": [
+              267,
+              9677
+            ],
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 140465912
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 38584320,
+            "dead_tuples": 5000,
+            "hot": 0,
+            "new_page": 1711,
+            "ns": 766429542,
+            "pending": [
+              348,
+              12648
+            ],
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 144743744
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 39624704,
+            "dead_tuples": 15614,
+            "hot": 0,
+            "new_page": 3252,
+            "ns": 1021189417,
+            "pending": [
+              439,
+              15911
+            ],
+            "updates": 15614,
+            "vacuum_count": 1,
+            "wal": 149218472
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 40624128,
+            "dead_tuples": 15614,
+            "hot": 0,
+            "new_page": 3252,
+            "ns": 1276572834,
+            "pending": [
+              519,
+              18734
+            ],
+            "updates": 15614,
+            "vacuum_count": 1,
+            "wal": 152730816
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 41484288,
+            "dead_tuples": 15614,
+            "hot": 0,
+            "new_page": 3252,
+            "ns": 1535175292,
+            "pending": [
+              607,
+              21849
+            ],
+            "updates": 15614,
+            "vacuum_count": 1,
+            "wal": 156369864
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 1,
+            "bytes": 42278912,
+            "dead_tuples": 129,
+            "hot": 0,
+            "new_page": 3252,
+            "ns": 1789093292,
+            "pending": [
+              386,
+              13912
+            ],
+            "updates": 15614,
+            "vacuum_count": 1,
+            "wal": 163091336
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 42278912,
+            "dead_tuples": 25878,
+            "hot": 0,
+            "new_page": 4686,
+            "ns": 2040588625,
+            "pending": [
+              454,
+              16386
+            ],
+            "updates": 26803,
+            "vacuum_count": 1,
+            "wal": 165233384
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 42278912,
+            "dead_tuples": 25878,
+            "hot": 0,
+            "new_page": 4686,
+            "ns": 2296762625,
+            "pending": [
+              544,
+              19801
+            ],
+            "updates": 26803,
+            "vacuum_count": 1,
+            "wal": 167931976
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 42287104,
+            "dead_tuples": 25878,
+            "hot": 0,
+            "new_page": 4686,
+            "ns": 2556341209,
+            "pending": [
+              632,
+              23157
+            ],
+            "updates": 26803,
+            "vacuum_count": 1,
+            "wal": 170883448
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 42860544,
+            "dead_tuples": 25878,
+            "hot": 0,
+            "new_page": 4686,
+            "ns": 2812696167,
+            "pending": [
+              728,
+              26765
+            ],
+            "updates": 26803,
+            "vacuum_count": 1,
+            "wal": 174101768
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 43819008,
+            "dead_tuples": 39461,
+            "hot": 0,
+            "new_page": 5106,
+            "ns": 3065496000,
+            "pending": [
+              824,
+              30313
+            ],
+            "updates": 40386,
+            "vacuum_count": 1,
+            "wal": 177049472
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 44736512,
+            "dead_tuples": 39461,
+            "hot": 0,
+            "new_page": 5106,
+            "ns": 3319805709,
+            "pending": [
+              919,
+              33842
+            ],
+            "updates": 40386,
+            "vacuum_count": 1,
+            "wal": 180009704
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 2,
+            "bytes": 45080576,
+            "dead_tuples": 112,
+            "hot": 0,
+            "new_page": 5106,
+            "ns": 3570783209,
+            "pending": [
+              499,
+              18684
+            ],
+            "updates": 40386,
+            "vacuum_count": 1,
+            "wal": 185918944
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 45088768,
+            "dead_tuples": 18104,
+            "hot": 0,
+            "new_page": 5106,
+            "ns": 3830783959,
+            "pending": [
+              56,
+              2088
+            ],
+            "updates": 40386,
+            "vacuum_count": 1,
+            "wal": 191795328
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 45137920,
+            "dead_tuples": 30167,
+            "hot": 0,
+            "new_page": 6845,
+            "ns": 4088985209,
+            "pending": [
+              148,
+              5577
+            ],
+            "updates": 52449,
+            "vacuum_count": 1,
+            "wal": 194159424
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 45146112,
+            "dead_tuples": 30167,
+            "hot": 0,
+            "new_page": 6845,
+            "ns": 4340490667,
+            "pending": [
+              239,
+              9036
+            ],
+            "updates": 52449,
+            "vacuum_count": 1,
+            "wal": 196994304
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 45146112,
+            "dead_tuples": 30167,
+            "hot": 0,
+            "new_page": 6845,
+            "ns": 4600253709,
+            "pending": [
+              330,
+              12456
+            ],
+            "updates": 52449,
+            "vacuum_count": 1,
+            "wal": 199945992
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 3,
+            "bytes": 45146112,
+            "dead_tuples": 140,
+            "hot": 0,
+            "new_page": 6845,
+            "ns": 4855250000,
+            "pending": [
+              246,
+              9275
+            ],
+            "updates": 52449,
+            "vacuum_count": 1,
+            "wal": 206456448
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 45146112,
+            "dead_tuples": 22191,
+            "hot": 0,
+            "new_page": 8096,
+            "ns": 5106259209,
+            "pending": [
+              332,
+              12501
+            ],
+            "updates": 65438,
+            "vacuum_count": 1,
+            "wal": 209135920
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 45146112,
+            "dead_tuples": 22191,
+            "hot": 0,
+            "new_page": 8096,
+            "ns": 5357294334,
+            "pending": [
+              435,
+              16400
+            ],
+            "updates": 65438,
+            "vacuum_count": 1,
+            "wal": 212185592
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 45154304,
+            "dead_tuples": 22191,
+            "hot": 0,
+            "new_page": 8096,
+            "ns": 5612172792,
+            "pending": [
+              542,
+              20443
+            ],
+            "updates": 65438,
+            "vacuum_count": 1,
+            "wal": 215395176
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 45154304,
+            "dead_tuples": 22191,
+            "hot": 0,
+            "new_page": 8096,
+            "ns": 5872636584,
+            "pending": [
+              631,
+              23786
+            ],
+            "updates": 65438,
+            "vacuum_count": 1,
+            "wal": 218240216
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 45154304,
+            "dead_tuples": 35109,
+            "hot": 0,
+            "new_page": 8950,
+            "ns": 6132271959,
+            "pending": [
+              306,
+              11531
+            ],
+            "updates": 78356,
+            "vacuum_count": 1,
+            "wal": 223780632
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 4,
+            "bytes": 45154304,
+            "dead_tuples": 131,
+            "hot": 0,
+            "new_page": 8950,
+            "ns": 6390630625,
+            "pending": [
+              395,
+              14912
+            ],
+            "updates": 78356,
+            "vacuum_count": 1,
+            "wal": 226291400
+          }
+        ],
+        "summary": {
+          "by_operation": {
+            "five": {
+              "calls": 16000,
+              "max_ns": 379916,
+              "p50_ns": 32834,
+              "p95_ns": 45833,
+              "p99_ns": 65250
+            },
+            "point": {
+              "calls": 64000,
+              "max_ns": 2072167,
+              "p50_ns": 30833,
+              "p95_ns": 43709,
+              "p99_ns": 63042
+            },
+            "update": {
+              "calls": 80000,
+              "max_ns": 221858042,
+              "p50_ns": 93917,
+              "p95_ns": 189750,
+              "p99_ns": 440291
+            }
+          },
+          "calls": 160000,
+          "elapsed_ns": 6533171833,
+          "errors": 0,
+          "intervals": [
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 4001,
+                  "max_ns": 379916,
+                  "p50_ns": 32916,
+                  "p95_ns": 46625,
+                  "p99_ns": 75041
+                },
+                "point": {
+                  "calls": 15998,
+                  "max_ns": 2072167,
+                  "p50_ns": 30958,
+                  "p95_ns": 44333,
+                  "p99_ns": 65208
+                },
+                "update": {
+                  "calls": 20001,
+                  "max_ns": 9075416,
+                  "p50_ns": 96750,
+                  "p95_ns": 213458,
+                  "p99_ns": 1396583
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1800161208,
+              "max_ns": 9075416,
+              "ops_s": 22220.232,
+              "p50_ns": 81417,
+              "p95_ns": 170708,
+              "p99_ns": 645792
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 3999,
+                  "max_ns": 226333,
+                  "p50_ns": 32958,
+                  "p95_ns": 46083,
+                  "p99_ns": 66583
+                },
+                "point": {
+                  "calls": 16002,
+                  "max_ns": 364417,
+                  "p50_ns": 30792,
+                  "p95_ns": 44084,
+                  "p99_ns": 64250
+                },
+                "update": {
+                  "calls": 19999,
+                  "max_ns": 9335875,
+                  "p50_ns": 93541,
+                  "p95_ns": 182208,
+                  "p99_ns": 365250
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1551555834,
+              "max_ns": 9335875,
+              "ops_s": 25780.574,
+              "p50_ns": 81042,
+              "p95_ns": 145875,
+              "p99_ns": 239167
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 4002,
+                  "max_ns": 193583,
+                  "p50_ns": 33125,
+                  "p95_ns": 45625,
+                  "p99_ns": 60291
+                },
+                "point": {
+                  "calls": 16004,
+                  "max_ns": 540291,
+                  "p50_ns": 31166,
+                  "p95_ns": 43584,
+                  "p99_ns": 61916
+                },
+                "update": {
+                  "calls": 19994,
+                  "max_ns": 48799208,
+                  "p50_ns": 94375,
+                  "p95_ns": 198500,
+                  "p99_ns": 314250
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1614065250,
+              "max_ns": 48799208,
+              "ops_s": 24782.146,
+              "p50_ns": 80916,
+              "p95_ns": 162417,
+              "p99_ns": 254750
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 3998,
+                  "max_ns": 214333,
+                  "p50_ns": 32417,
+                  "p95_ns": 44500,
+                  "p99_ns": 60667
+                },
+                "point": {
+                  "calls": 15996,
+                  "max_ns": 222208,
+                  "p50_ns": 30459,
+                  "p95_ns": 42708,
+                  "p99_ns": 60417
+                },
+                "update": {
+                  "calls": 20006,
+                  "max_ns": 221858042,
+                  "p50_ns": 91916,
+                  "p95_ns": 152208,
+                  "p99_ns": 249000
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1567389541,
+              "max_ns": 221858042,
+              "ops_s": 25520.14,
+              "p50_ns": 80250,
+              "p95_ns": 115333,
+              "p99_ns": 214333
+            }
+          ],
+          "max_ns": 221858042,
+          "ops_s": 24490.401,
+          "p50_ns": 80834,
+          "p95_ns": 152833,
+          "p99_ns": 254792
+        },
+        "wal_bytes": 95447176
+      },
+      "rows": 50000,
+      "settings": {
+        "autovacuum": "on",
+        "autovacuum_naptime": "1",
+        "autovacuum_vacuum_scale_factor": "0.05",
+        "fsync": "on",
+        "full_page_writes": "on",
+        "gin_pending_list_limit": "4096",
+        "server_version_num": "170012",
+        "synchronous_commit": "on"
+      },
+      "sha256": "e06c003a244c1bf2b568a07f8ec21f9e9d2b9390386a5bca3f54a76a104c98f5",
+      "warm": {
+        "after": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 34996224,
+          "dead_tuples": 5000,
+          "hot": 0,
+          "new_page": 1711,
+          "pending": [
+            137,
+            5000
+          ],
+          "updates": 5000,
+          "vacuum_count": 1,
+          "wal": 132389632
+        },
+        "autovacuums": 0,
+        "before": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 32841728,
+          "dead_tuples": 0,
+          "hot": 0,
+          "new_page": 0,
+          "pending": [
+            0,
+            0
+          ],
+          "updates": 0,
+          "vacuum_count": 1,
+          "wal": 114180576
+        },
+        "samples": [
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 33439744,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 249547459,
+            "pending": [
+              35,
+              1274
+            ],
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 120911136
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 34119680,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 500541625,
+            "pending": [
+              77,
+              2763
+            ],
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 126282896
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 34963456,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 758062375,
+            "pending": [
+              134,
+              4915
+            ],
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 132196824
+          }
+        ],
+        "summary": {
+          "by_operation": {
+            "five": {
+              "calls": 1000,
+              "max_ns": 558209,
+              "p50_ns": 32250,
+              "p95_ns": 45458,
+              "p99_ns": 79167
+            },
+            "point": {
+              "calls": 4000,
+              "max_ns": 1881208,
+              "p50_ns": 31959,
+              "p95_ns": 160666,
+              "p99_ns": 1444750
+            },
+            "update": {
+              "calls": 5000,
+              "max_ns": 4420375,
+              "p50_ns": 99916,
+              "p95_ns": 1253333,
+              "p99_ns": 1834500
+            }
+          },
+          "calls": 10000,
+          "elapsed_ns": 768387625,
+          "errors": 0,
+          "intervals": [
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 251,
+                  "max_ns": 558209,
+                  "p50_ns": 33167,
+                  "p95_ns": 52875,
+                  "p99_ns": 145333
+                },
+                "point": {
+                  "calls": 1001,
+                  "max_ns": 1881208,
+                  "p50_ns": 40750,
+                  "p95_ns": 1305417,
+                  "p99_ns": 1618125
+                },
+                "update": {
+                  "calls": 1248,
+                  "max_ns": 3120084,
+                  "p50_ns": 116250,
+                  "p95_ns": 1423875,
+                  "p99_ns": 1741625
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 244960834,
+              "max_ns": 3120084,
+              "ops_s": 10205.713,
+              "p50_ns": 97250,
+              "p95_ns": 1253333,
+              "p99_ns": 1693542
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 250,
+                  "max_ns": 88625,
+                  "p50_ns": 31708,
+                  "p95_ns": 43833,
+                  "p99_ns": 65167
+                },
+                "point": {
+                  "calls": 997,
+                  "max_ns": 1596958,
+                  "p50_ns": 31167,
+                  "p95_ns": 141584,
+                  "p99_ns": 1281333
+                },
+                "update": {
+                  "calls": 1253,
+                  "max_ns": 4186208,
+                  "p50_ns": 100708,
+                  "p95_ns": 1333042,
+                  "p99_ns": 1872625
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 195351583,
+              "max_ns": 4186208,
+              "ops_s": 12797.439,
+              "p50_ns": 84375,
+              "p95_ns": 987458,
+              "p99_ns": 1579667
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 250,
+                  "max_ns": 79167,
+                  "p50_ns": 32375,
+                  "p95_ns": 44917,
+                  "p99_ns": 62125
+                },
+                "point": {
+                  "calls": 1002,
+                  "max_ns": 1605000,
+                  "p50_ns": 31458,
+                  "p95_ns": 48000,
+                  "p99_ns": 1092750
+                },
+                "update": {
+                  "calls": 1248,
+                  "max_ns": 4228417,
+                  "p50_ns": 97667,
+                  "p95_ns": 1309125,
+                  "p99_ns": 2614500
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 189235750,
+              "max_ns": 4228417,
+              "ops_s": 13211.034,
+              "p50_ns": 81584,
+              "p95_ns": 958333,
+              "p99_ns": 1622209
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 249,
+                  "max_ns": 72708,
+                  "p50_ns": 31792,
+                  "p95_ns": 42666,
+                  "p99_ns": 57542
+                },
+                "point": {
+                  "calls": 1000,
+                  "max_ns": 1032917,
+                  "p50_ns": 29792,
+                  "p95_ns": 42167,
+                  "p99_ns": 51375
+                },
+                "update": {
+                  "calls": 1251,
+                  "max_ns": 4420375,
+                  "p50_ns": 94791,
+                  "p95_ns": 792042,
+                  "p99_ns": 1625250
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 138839458,
+              "max_ns": 4420375,
+              "ops_s": 18006.409,
+              "p50_ns": 76917,
+              "p95_ns": 149750,
+              "p99_ns": 1369000
+            }
+          ],
+          "max_ns": 4420375,
+          "ops_s": 13014.265,
+          "p50_ns": 85916,
+          "p95_ns": 789792,
+          "p99_ns": 1625250
+        },
+        "wal_bytes": 18209056
+      }
+    },
+    {
+      "checked": 28445,
+      "design": "plain",
+      "measured": {
+        "after": {
+          "analyze_count": 1,
+          "autoanalyze_count": 6,
+          "autovacuum_count": 6,
+          "bytes": 29401088,
+          "dead_tuples": 2808,
+          "hot": 68204,
+          "new_page": 16796,
+          "updates": 85000,
+          "vacuum_count": 1,
+          "wal": 168258528
+        },
+        "autovacuums": 6,
+        "before": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 27287552,
+          "dead_tuples": 2112,
+          "hot": 3309,
+          "new_page": 1691,
+          "updates": 5000,
+          "vacuum_count": 1,
+          "wal": 130554400
+        },
+        "samples": [
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 28344320,
+            "dead_tuples": 2112,
+            "hot": 3309,
+            "new_page": 1691,
+            "ns": 253412292,
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 135416848
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 1,
+            "bytes": 28655616,
+            "dead_tuples": 185,
+            "hot": 3309,
+            "new_page": 1691,
+            "ns": 504568708,
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 139345160
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 28991488,
+            "dead_tuples": 859,
+            "hot": 3309,
+            "new_page": 1691,
+            "ns": 762297750,
+            "updates": 5000,
+            "vacuum_count": 1,
+            "wal": 142005088
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 1,
+            "bytes": 29286400,
+            "dead_tuples": 5978,
+            "hot": 13279,
+            "new_page": 5395,
+            "ns": 1021416542,
+            "updates": 18674,
+            "vacuum_count": 1,
+            "wal": 143857552
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 1,
+            "autovacuum_count": 2,
+            "bytes": 29294592,
+            "dead_tuples": 162,
+            "hot": 13279,
+            "new_page": 5395,
+            "ns": 1278381125,
+            "updates": 18674,
+            "vacuum_count": 1,
+            "wal": 145695832
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 29294592,
+            "dead_tuples": 720,
+            "hot": 13279,
+            "new_page": 5395,
+            "ns": 1537297375,
+            "updates": 18674,
+            "vacuum_count": 1,
+            "wal": 147456872
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 29294592,
+            "dead_tuples": 720,
+            "hot": 13279,
+            "new_page": 5395,
+            "ns": 1795699333,
+            "updates": 18674,
+            "vacuum_count": 1,
+            "wal": 148716576
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 2,
+            "bytes": 29302784,
+            "dead_tuples": 4282,
+            "hot": 25731,
+            "new_page": 7765,
+            "ns": 2046207667,
+            "updates": 33496,
+            "vacuum_count": 1,
+            "wal": 149815192
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 2,
+            "autovacuum_count": 3,
+            "bytes": 29302784,
+            "dead_tuples": 177,
+            "hot": 25731,
+            "new_page": 7765,
+            "ns": 2304570167,
+            "updates": 33496,
+            "vacuum_count": 1,
+            "wal": 151530832
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 29302784,
+            "dead_tuples": 619,
+            "hot": 25731,
+            "new_page": 7765,
+            "ns": 2558673958,
+            "updates": 33496,
+            "vacuum_count": 1,
+            "wal": 153046160
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 29310976,
+            "dead_tuples": 619,
+            "hot": 25731,
+            "new_page": 7765,
+            "ns": 2817544125,
+            "updates": 33496,
+            "vacuum_count": 1,
+            "wal": 154450240
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 3,
+            "bytes": 29310976,
+            "dead_tuples": 4375,
+            "hot": 37963,
+            "new_page": 10301,
+            "ns": 3075273500,
+            "updates": 48264,
+            "vacuum_count": 1,
+            "wal": 155585144
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 3,
+            "autovacuum_count": 4,
+            "bytes": 29368320,
+            "dead_tuples": 158,
+            "hot": 37963,
+            "new_page": 10301,
+            "ns": 3330988958,
+            "updates": 48264,
+            "vacuum_count": 1,
+            "wal": 157161464
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 4,
+            "autovacuum_count": 4,
+            "bytes": 29384704,
+            "dead_tuples": 663,
+            "hot": 37963,
+            "new_page": 10301,
+            "ns": 3588917875,
+            "updates": 48264,
+            "vacuum_count": 1,
+            "wal": 158791232
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 4,
+            "autovacuum_count": 4,
+            "bytes": 29392896,
+            "dead_tuples": 663,
+            "hot": 37963,
+            "new_page": 10301,
+            "ns": 3844650375,
+            "updates": 48264,
+            "vacuum_count": 1,
+            "wal": 160052816
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 4,
+            "autovacuum_count": 4,
+            "bytes": 29392896,
+            "dead_tuples": 4463,
+            "hot": 50392,
+            "new_page": 12890,
+            "ns": 4104641292,
+            "updates": 63282,
+            "vacuum_count": 1,
+            "wal": 161085128
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 5,
+            "autovacuum_count": 5,
+            "bytes": 29392896,
+            "dead_tuples": 679,
+            "hot": 50392,
+            "new_page": 12890,
+            "ns": 4356649208,
+            "updates": 63282,
+            "vacuum_count": 1,
+            "wal": 162619928
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 5,
+            "autovacuum_count": 5,
+            "bytes": 29392896,
+            "dead_tuples": 679,
+            "hot": 50392,
+            "new_page": 12890,
+            "ns": 4615406417,
+            "updates": 63282,
+            "vacuum_count": 1,
+            "wal": 164031784
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 5,
+            "autovacuum_count": 5,
+            "bytes": 29401088,
+            "dead_tuples": 679,
+            "hot": 50392,
+            "new_page": 12890,
+            "ns": 4874734792,
+            "updates": 63282,
+            "vacuum_count": 1,
+            "wal": 165388128
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 5,
+            "autovacuum_count": 5,
+            "bytes": 29401088,
+            "dead_tuples": 4481,
+            "hot": 62884,
+            "new_page": 15497,
+            "ns": 5130835667,
+            "updates": 78381,
+            "vacuum_count": 1,
+            "wal": 166481456
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 6,
+            "autovacuum_count": 6,
+            "bytes": 29401088,
+            "dead_tuples": 663,
+            "hot": 62884,
+            "new_page": 15497,
+            "ns": 5386704500,
+            "updates": 78381,
+            "vacuum_count": 1,
+            "wal": 167935008
+          }
+        ],
+        "summary": {
+          "by_operation": {
+            "five": {
+              "calls": 16000,
+              "max_ns": 308625,
+              "p50_ns": 31667,
+              "p95_ns": 43875,
+              "p99_ns": 62042
+            },
+            "point": {
+              "calls": 64000,
+              "max_ns": 1231791,
+              "p50_ns": 30041,
+              "p95_ns": 42375,
+              "p99_ns": 61291
+            },
+            "update": {
+              "calls": 80000,
+              "max_ns": 6612791,
+              "p50_ns": 90125,
+              "p95_ns": 172209,
+              "p99_ns": 261042
+            }
+          },
+          "calls": 160000,
+          "elapsed_ns": 5450118833,
+          "errors": 0,
+          "intervals": [
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 4002,
+                  "max_ns": 308625,
+                  "p50_ns": 31917,
+                  "p95_ns": 45541,
+                  "p99_ns": 66667
+                },
+                "point": {
+                  "calls": 16002,
+                  "max_ns": 354375,
+                  "p50_ns": 30416,
+                  "p95_ns": 44084,
+                  "p99_ns": 68583
+                },
+                "update": {
+                  "calls": 19996,
+                  "max_ns": 5227209,
+                  "p50_ns": 93042,
+                  "p95_ns": 201208,
+                  "p99_ns": 292959
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1453371333,
+              "max_ns": 5227209,
+              "ops_s": 27522.216,
+              "p50_ns": 78416,
+              "p95_ns": 153583,
+              "p99_ns": 254083
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 3999,
+                  "max_ns": 304166,
+                  "p50_ns": 31583,
+                  "p95_ns": 44542,
+                  "p99_ns": 65292
+                },
+                "point": {
+                  "calls": 15998,
+                  "max_ns": 1231791,
+                  "p50_ns": 29875,
+                  "p95_ns": 42583,
+                  "p99_ns": 69167
+                },
+                "update": {
+                  "calls": 20003,
+                  "max_ns": 5186667,
+                  "p50_ns": 89125,
+                  "p95_ns": 161958,
+                  "p99_ns": 252208
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1342390500,
+              "max_ns": 5186667,
+              "ops_s": 29797.589,
+              "p50_ns": 77958,
+              "p95_ns": 120292,
+              "p99_ns": 211541
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 4001,
+                  "max_ns": 208500,
+                  "p50_ns": 31458,
+                  "p95_ns": 42500,
+                  "p99_ns": 54042
+                },
+                "point": {
+                  "calls": 16003,
+                  "max_ns": 292458,
+                  "p50_ns": 29708,
+                  "p95_ns": 41708,
+                  "p99_ns": 57250
+                },
+                "update": {
+                  "calls": 19996,
+                  "max_ns": 1123792,
+                  "p50_ns": 88666,
+                  "p95_ns": 164333,
+                  "p99_ns": 248250
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1309127458,
+              "max_ns": 1123792,
+              "ops_s": 30554.702,
+              "p50_ns": 77375,
+              "p95_ns": 118584,
+              "p99_ns": 211625
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 3998,
+                  "max_ns": 154750,
+                  "p50_ns": 31750,
+                  "p95_ns": 42958,
+                  "p99_ns": 58917
+                },
+                "point": {
+                  "calls": 15997,
+                  "max_ns": 318250,
+                  "p50_ns": 30125,
+                  "p95_ns": 41416,
+                  "p99_ns": 52792
+                },
+                "update": {
+                  "calls": 20005,
+                  "max_ns": 6612791,
+                  "p50_ns": 90500,
+                  "p95_ns": 165750,
+                  "p99_ns": 234583
+                }
+              },
+              "calls": 40000,
+              "elapsed_ns": 1345229542,
+              "max_ns": 6612791,
+              "ops_s": 29734.702,
+              "p50_ns": 77917,
+              "p95_ns": 129375,
+              "p99_ns": 207084
+            }
+          ],
+          "max_ns": 6612791,
+          "ops_s": 29357.158,
+          "p50_ns": 77917,
+          "p95_ns": 133875,
+          "p99_ns": 222625
+        },
+        "wal_bytes": 37704128
+      },
+      "rows": 50000,
+      "settings": {
+        "autovacuum": "on",
+        "autovacuum_naptime": "1",
+        "autovacuum_vacuum_scale_factor": "0.05",
+        "fsync": "on",
+        "full_page_writes": "on",
+        "gin_pending_list_limit": "4096",
+        "server_version_num": "170012",
+        "synchronous_commit": "on"
+      },
+      "sha256": "e06c003a244c1bf2b568a07f8ec21f9e9d2b9390386a5bca3f54a76a104c98f5",
+      "warm": {
+        "after": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 27287552,
+          "dead_tuples": 2112,
+          "hot": 3309,
+          "new_page": 1691,
+          "updates": 5000,
+          "vacuum_count": 1,
+          "wal": 130554400
+        },
+        "autovacuums": 0,
+        "before": {
+          "analyze_count": 1,
+          "autoanalyze_count": 0,
+          "autovacuum_count": 0,
+          "bytes": 26279936,
+          "dead_tuples": 0,
+          "hot": 0,
+          "new_page": 0,
+          "updates": 0,
+          "vacuum_count": 1,
+          "wal": 114180576
+        },
+        "samples": [
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 26607616,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 253436916,
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 120761160
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 26869760,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 511778125,
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 125096800
+          },
+          {
+            "analyze_count": 1,
+            "autoanalyze_count": 0,
+            "autovacuum_count": 0,
+            "bytes": 27246592,
+            "dead_tuples": 0,
+            "hot": 0,
+            "new_page": 0,
+            "ns": 764617458,
+            "updates": 0,
+            "vacuum_count": 1,
+            "wal": 129945336
+          }
+        ],
+        "summary": {
+          "by_operation": {
+            "five": {
+              "calls": 1000,
+              "max_ns": 474125,
+              "p50_ns": 31750,
+              "p95_ns": 47833,
+              "p99_ns": 71583
+            },
+            "point": {
+              "calls": 4000,
+              "max_ns": 2330042,
+              "p50_ns": 31875,
+              "p95_ns": 163292,
+              "p99_ns": 1386375
+            },
+            "update": {
+              "calls": 5000,
+              "max_ns": 4575250,
+              "p50_ns": 95042,
+              "p95_ns": 1358458,
+              "p99_ns": 2481334
+            }
+          },
+          "calls": 10000,
+          "elapsed_ns": 800866209,
+          "errors": 0,
+          "intervals": [
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 251,
+                  "max_ns": 474125,
+                  "p50_ns": 32417,
+                  "p95_ns": 52375,
+                  "p99_ns": 145875
+                },
+                "point": {
+                  "calls": 1000,
+                  "max_ns": 1777791,
+                  "p50_ns": 38458,
+                  "p95_ns": 1233917,
+                  "p99_ns": 1523750
+                },
+                "update": {
+                  "calls": 1249,
+                  "max_ns": 3037333,
+                  "p50_ns": 109542,
+                  "p95_ns": 1379041,
+                  "p99_ns": 1718833
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 238218917,
+              "max_ns": 3037333,
+              "ops_s": 10494.549,
+              "p50_ns": 92917,
+              "p95_ns": 1266042,
+              "p99_ns": 1611709
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 249,
+                  "max_ns": 55750,
+                  "p50_ns": 31167,
+                  "p95_ns": 45333,
+                  "p99_ns": 50875
+                },
+                "point": {
+                  "calls": 1002,
+                  "max_ns": 2330042,
+                  "p50_ns": 31334,
+                  "p95_ns": 144750,
+                  "p99_ns": 1375750
+                },
+                "update": {
+                  "calls": 1249,
+                  "max_ns": 4494583,
+                  "p50_ns": 95125,
+                  "p95_ns": 1488375,
+                  "p99_ns": 2778500
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 242613167,
+              "max_ns": 4494583,
+              "ops_s": 10304.47,
+              "p50_ns": 80500,
+              "p95_ns": 1275625,
+              "p99_ns": 2340542
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 250,
+                  "max_ns": 103292,
+                  "p50_ns": 31334,
+                  "p95_ns": 48250,
+                  "p99_ns": 76042
+                },
+                "point": {
+                  "calls": 998,
+                  "max_ns": 2118542,
+                  "p50_ns": 30750,
+                  "p95_ns": 49250,
+                  "p99_ns": 999500
+                },
+                "update": {
+                  "calls": 1252,
+                  "max_ns": 4575250,
+                  "p50_ns": 92375,
+                  "p95_ns": 1277208,
+                  "p99_ns": 2773292
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 174640708,
+              "max_ns": 4575250,
+              "ops_s": 14315.105,
+              "p50_ns": 77041,
+              "p95_ns": 647125,
+              "p99_ns": 1672583
+            },
+            {
+              "by_operation": {
+                "five": {
+                  "calls": 250,
+                  "max_ns": 105459,
+                  "p50_ns": 32417,
+                  "p95_ns": 46541,
+                  "p99_ns": 58084
+                },
+                "point": {
+                  "calls": 1000,
+                  "max_ns": 934958,
+                  "p50_ns": 30209,
+                  "p95_ns": 45750,
+                  "p99_ns": 73000
+                },
+                "update": {
+                  "calls": 1250,
+                  "max_ns": 4302292,
+                  "p50_ns": 92958,
+                  "p95_ns": 948292,
+                  "p99_ns": 2029000
+                }
+              },
+              "calls": 2500,
+              "elapsed_ns": 145393417,
+              "max_ns": 4302292,
+              "ops_s": 17194.726,
+              "p50_ns": 76708,
+              "p95_ns": 149959,
+              "p99_ns": 1557375
+            }
+          ],
+          "max_ns": 4575250,
+          "ops_s": 12486.48,
+          "p50_ns": 82500,
+          "p95_ns": 934958,
+          "p99_ns": 1681333
+        },
+        "wal_bytes": 16373824
+      }
+    }
+  ],
+  "calls_sha256": "cce73885d672ea7026eec8a7dbcff538953a3c47548c44b07a9ae1e1c7266cf8",
+  "catalog": "30f6460ff9a41318d7b42ad8c989e5ab8d108b4333d176f3f99b56db7cc33cc3",
+  "config": {
+    "clients": 2,
+    "gin_limit_artificially_lowered": false,
+    "gin_limit_kb": 4096,
+    "per_client": 85000,
+    "rows": 50000,
+    "seed": 48371,
+    "target_ops_s": null
+  },
+  "finished": "2026-12-30T21:35:22.236740+00:00",
+  "order": [
+    "plain",
+    "gin",
+    "gin",
+    "plain"
+  ],
+  "pgstattuple": true,
+  "postgres": "postgres (PostgreSQL) 17.12 (Homebrew)",
+  "revision": "e9f2f2b57d4ca623ba196eb444be47c13843c2e5df8155522378907927646f6e",
+  "run_id": "749fae33-6ca6-496d-9207-16d9fda7e5a1",
+  "seal": "0c821683dcaf9a5e51ae10e42dc9a31db8fbec1053a9d4bc2393c5725c79f2c8",
+  "started": "2026-12-30T21:34:48.191993+00:00",
+  "warm": 5000
+}

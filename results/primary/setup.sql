@@ -115,6 +115,18 @@ LEFT JOIN rel.electronics USING (id)
 LEFT JOIN rel.home USING (id)
 LEFT JOIN rel.sports USING (id);
 
+CREATE VIEW rel.directed AS SELECT id, jsonb_build_object(
+    'category', category, 'brand', brand, 'title', title, 'price', price, 'stock', stock,
+    'attrs', jsonb_build_object('warranty',jsonb_build_object('months',months),
+             'reviews',reviews,'description',description)
+    || CASE WHEN note_present THEN jsonb_build_object('note',note) ELSE '{}'::jsonb END
+    || CASE category
+        WHEN 'apparel' THEN (SELECT jsonb_build_object('size', apparel.size, 'fabric', apparel.fabric) FROM rel.apparel WHERE apparel.id = products.id)
+        WHEN 'electronics' THEN (SELECT jsonb_build_object('watts', electronics.watts, 'connector', electronics.connector) FROM rel.electronics WHERE electronics.id = products.id)
+        WHEN 'home' THEN (SELECT jsonb_build_object('width_mm', home.width_mm, 'finish', home.finish) FROM rel.home WHERE home.id = products.id)
+        WHEN 'sports' THEN (SELECT jsonb_build_object('weight_g', sports.weight_g, 'activity', sports.activity) FROM rel.sports WHERE sports.id = products.id)
+       END) AS doc FROM rel.products;
+
 CREATE INDEX brand_idx ON rel.products (brand);
 
 CREATE INDEX price_idx ON rel.products (price);
@@ -283,3 +295,139 @@ CREATE INDEX category_idx ON hybrid.products (category);
 CREATE INDEX warranty_idx ON hybrid.products (category, ((attrs#>>'{warranty,months}')::integer));
 
 VACUUM (ANALYZE) hybrid.products;
+
+CREATE SCHEMA flat;
+
+CREATE TABLE flat.products (
+    id bigint PRIMARY KEY CHECK (id > 0),
+    category text NOT NULL CHECK (category IN ('apparel','electronics','home','sports')),
+    brand integer NOT NULL CHECK (brand >= 0),
+    title text NOT NULL,
+    price integer NOT NULL CHECK (price >= 0),
+    stock integer NOT NULL CHECK (stock >= 0),
+    months integer NOT NULL CHECK (months >= 0),
+    reviews integer NOT NULL CHECK (reviews >= 0),
+    note text, note_present boolean NOT NULL CHECK (note_present OR note IS NULL),
+    description text NOT NULL,
+    size text CHECK ((category = 'apparel') = (size IS NOT NULL)),
+    fabric text CHECK ((category = 'apparel') = (fabric IS NOT NULL)),
+    watts integer CHECK ((category = 'electronics') = (watts IS NOT NULL)),
+    connector text CHECK ((category = 'electronics') = (connector IS NOT NULL)),
+    width_mm integer CHECK ((category = 'home') = (width_mm IS NOT NULL)),
+    finish text CHECK ((category = 'home') = (finish IS NOT NULL)),
+    weight_g integer CHECK ((category = 'sports') = (weight_g IS NOT NULL)),
+    activity text CHECK ((category = 'sports') = (activity IS NOT NULL))
+);
+
+INSERT INTO flat.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',
+    (doc->>'price')::integer, (doc->>'stock')::integer,
+    (doc#>>'{attrs,warranty,months}')::integer, (doc#>>'{attrs,reviews}')::integer,
+    doc#>>'{attrs,note}', jsonb_exists(doc->'attrs','note'), doc#>>'{attrs,description}',
+    (doc#>>'{attrs,size}')::text, (doc#>>'{attrs,fabric}')::text,
+    (doc#>>'{attrs,watts}')::integer, (doc#>>'{attrs,connector}')::text,
+    (doc#>>'{attrs,width_mm}')::integer, (doc#>>'{attrs,finish}')::text,
+    (doc#>>'{attrs,weight_g}')::integer, (doc#>>'{attrs,activity}')::text FROM public.source WHERE id <= 1000000 ORDER BY id;
+
+CREATE VIEW flat.canonical AS SELECT id, jsonb_build_object(
+    'category', category, 'brand', brand, 'title', title, 'price', price, 'stock', stock,
+    'attrs', jsonb_build_object('warranty',jsonb_build_object('months',months),
+             'reviews',reviews,'description',description)
+    || CASE WHEN note_present THEN jsonb_build_object('note',note) ELSE '{}'::jsonb END
+    || CASE category
+        WHEN 'apparel' THEN jsonb_build_object('size', products.size, 'fabric', products.fabric)
+        WHEN 'electronics' THEN jsonb_build_object('watts', products.watts, 'connector', products.connector)
+        WHEN 'home' THEN jsonb_build_object('width_mm', products.width_mm, 'finish', products.finish)
+        WHEN 'sports' THEN jsonb_build_object('weight_g', products.weight_g, 'activity', products.activity)
+       END) AS doc FROM flat.products;
+
+CREATE INDEX brand_idx ON flat.products (brand);
+
+CREATE INDEX price_idx ON flat.products (price);
+
+CREATE INDEX category_idx ON flat.products (category);
+
+CREATE INDEX warranty_idx ON flat.products (category, months);
+
+VACUUM (ANALYZE) flat.products;
+
+CREATE SCHEMA generated;
+
+CREATE TABLE generated.products (
+    id bigint PRIMARY KEY CHECK (id > 0),
+    doc jsonb NOT NULL CHECK ((doc @@ 'strict $.category.type() == "string" &&
+    $.brand.type() == "number" &&
+    $.brand >= 0 &&
+    $.brand <= 2147483647 &&
+    $.brand.floor() == $.brand &&
+    $.title.type() == "string" &&
+    $.price.type() == "number" &&
+    $.price >= 0 &&
+    $.price <= 2147483647 &&
+    $.price.floor() == $.price &&
+    $.stock.type() == "number" &&
+    $.stock >= 0 &&
+    $.stock <= 2147483647 &&
+    $.stock.floor() == $.stock &&
+    $.attrs.reviews.type() == "number" &&
+    $.attrs.reviews >= 0 &&
+    $.attrs.reviews <= 2147483647 &&
+    $.attrs.reviews.floor() == $.attrs.reviews &&
+    $.attrs.description.type() == "string" &&
+    $.attrs.warranty.months.type() == "number" &&
+    $.attrs.warranty.months >= 0 &&
+    $.attrs.warranty.months <= 2147483647 &&
+    $.attrs.warranty.months.floor() == $.attrs.warranty.months') IS TRUE),
+    CHECK (doc->>'category' IN ('apparel','electronics','home','sports')),
+    CHECK (jsonb_typeof(doc#>'{attrs,note}') IN ('null','string')),
+    brand integer GENERATED ALWAYS AS ((doc->>'brand')::integer) STORED
+);
+
+INSERT INTO generated.products (id, doc) SELECT id, doc FROM public.source WHERE id <= 1000000 ORDER BY id;
+
+CREATE VIEW generated.canonical AS SELECT id, doc FROM generated.products;
+
+CREATE INDEX brand_idx ON generated.products (brand);
+
+CREATE INDEX price_idx ON generated.products (((doc->>'price')::integer));
+
+CREATE INDEX category_idx ON generated.products ((doc->>'category'));
+
+CREATE INDEX warranty_idx ON generated.products ((doc->>'category'), ((doc#>>'{attrs,warranty,months}')::integer));
+
+VACUUM (ANALYZE) generated.products;
+
+CREATE SCHEMA hot;
+
+CREATE TABLE hot.products (
+    id bigint PRIMARY KEY CHECK (id > 0),
+    category text NOT NULL CHECK (category IN ('apparel','electronics','home','sports')),
+    brand integer NOT NULL CHECK (brand >= 0),
+    title text NOT NULL,
+    price integer NOT NULL CHECK (price >= 0),
+    stock integer NOT NULL CHECK (stock >= 0),
+    attrs jsonb NOT NULL CHECK ((attrs @@ 'strict $.description.type() == "string" &&
+    $.warranty.months.type() == "number" &&
+    $.warranty.months >= 0 &&
+    $.warranty.months <= 2147483647 &&
+    $.warranty.months.floor() == $.warranty.months') IS TRUE),
+    CHECK (jsonb_typeof(attrs->'note') IN ('null','string')),
+    reviews integer NOT NULL CHECK (reviews >= 0),
+    CHECK (NOT jsonb_exists(attrs, 'reviews'))
+);
+
+INSERT INTO hot.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',
+    (doc->>'price')::integer, (doc->>'stock')::integer, (doc->'attrs')-'reviews', (doc#>>'{attrs,reviews}')::integer FROM public.source WHERE id <= 1000000 ORDER BY id;
+
+CREATE VIEW hot.canonical AS SELECT id, jsonb_build_object(
+    'category', category, 'brand', brand, 'title', title, 'price', price, 'stock', stock,
+    'attrs', attrs || jsonb_build_object('reviews',reviews)) AS doc FROM hot.products;
+
+CREATE INDEX brand_idx ON hot.products (brand);
+
+CREATE INDEX price_idx ON hot.products (price);
+
+CREATE INDEX category_idx ON hot.products (category);
+
+CREATE INDEX warranty_idx ON hot.products (category, ((attrs#>>'{warranty,months}')::integer));
+
+VACUUM (ANALYZE) hot.products;

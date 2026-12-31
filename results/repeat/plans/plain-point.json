@@ -1,14 +1,14 @@
 [
   {
-    "Execution Time": 0.487,
+    "Execution Time": 0.6,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 0.485,
-      "Actual Total Time": 0.485,
+      "Actual Startup Time": 0.597,
+      "Actual Total Time": 0.597,
       "Alias": "products",
       "Async Capable": false,
-      "Index Cond": "(id = '161902'::bigint)",
+      "Index Cond": "(products.id = '161902'::bigint)",
       "Index Name": "products_pkey",
       "Local Dirtied Blocks": 0,
       "Local Hit Blocks": 0,
@@ -17,15 +17,20 @@
       "Local Read Blocks": 0,
       "Local Written Blocks": 0,
       "Node Type": "Index Scan",
+      "Output": [
+        "products.id",
+        "(products.doc)::text"
+      ],
       "Parallel Aware": false,
       "Plan Rows": 1,
       "Plan Width": 40,
       "Relation Name": "products",
       "Rows Removed by Index Recheck": 0,
       "Scan Direction": "Forward",
+      "Schema": "plain",
       "Shared Dirtied Blocks": 0,
       "Shared Hit Blocks": 0,
-      "Shared I/O Read Time": 0.48,
+      "Shared I/O Read Time": 0.591,
       "Shared I/O Write Time": 0.0,
       "Shared Read Blocks": 4,
       "Shared Written Blocks": 0,
@@ -48,7 +53,7 @@
       "Local Written Blocks": 0,
       "Shared Dirtied Blocks": 0,
       "Shared Hit Blocks": 25,
-      "Shared I/O Read Time": 0.343,
+      "Shared I/O Read Time": 0.324,
       "Shared I/O Write Time": 0.0,
       "Shared Read Blocks": 4,
       "Shared Written Blocks": 0,
@@ -57,7 +62,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.417,
+    "Planning Time": 0.414,
     "Triggers": []
   }
 ]

@@ -1,0 +1,21 @@
+{
+  "config": {
+    "clients": 2,
+    "gin_limit_artificially_lowered": false,
+    "gin_limit_kb": 4096,
+    "per_client": 85000,
+    "rows": 50000,
+    "seed": 48371,
+    "target_ops_s": null
+  },
+  "order": [
+    "plain",
+    "gin",
+    "gin",
+    "plain"
+  ],
+  "revision": "e9f2f2b57d4ca623ba196eb444be47c13843c2e5df8155522378907927646f6e",
+  "run_id": "749fae33-6ca6-496d-9207-16d9fda7e5a1",
+  "started": "2026-12-30T21:34:48.191993+00:00",
+  "warm": 5000
+}

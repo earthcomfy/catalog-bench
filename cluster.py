@@ -74,13 +74,14 @@ def clone(root, target):
 
 
 @contextmanager
-def server(root, snapshot=False):
+def server(root, snapshot=False, autovacuum=False):
     data = root / ("trial" if snapshot else "base")
     if snapshot:
         clone(root, data)
     log = root / "pg.log"
     try:
-        program("pg_ctl", "-D", data, "-l", log, "-w", "-t", "120", "start")
+        options = ["-o", "-c autovacuum=on"] if autovacuum else []
+        program("pg_ctl", "-D", data, "-l", log, "-w", "-t", "120", *options, "start")
         with psycopg.connect(
             host=str(root),
             port=55438,

@@ -3,13 +3,15 @@
 import argparse
 import csv
 import json
-import math
 import os
 from collections import defaultdict
 from html import escape
 from pathlib import Path
 from statistics import median
+from urllib.parse import quote
 
+import sustain
+import verify
 from presentation import DESIGNS, ICONS, WORKLOADS
 from presentation.figures import (
     fonts,
@@ -34,6 +36,9 @@ def read_csv(path):
 
 
 def load(path):
+    path = Path(path)
+    stats = verify.validated(path)
+
     def read(name):
         return json.loads((path / name).read_text(encoding="utf-8"))
 
@@ -41,34 +46,15 @@ def load(path):
     sql = read("sql.json")
     checks = read("checks.json")
     groups = defaultdict(lambda: defaultdict(list))
+    probes = defaultdict(list)
     for row in read_csv(path / "samples.csv"):
-        value = float(row["us"])
-        if not (math.isfinite(value) and value > 0):
-            raise ValueError(f"Invalid timing {row}")
-        groups[row["design"], row["workload"]][int(row["trial"])].append(value)
+        probes[row["design"], row["workload"], int(row["probe"])].append(int(row["ns"]))
+        groups[row["design"], row["workload"]][int(row["trial"])].append(int(row["ns"]))
     if set(groups) != {(d, w) for d in DESIGNS for w in WORKLOADS}:
         raise ValueError("Incomplete or unexpected workload matrix")
-    stats, trial_values = {}, {}
-    for w in WORKLOADS:
-        counts = [{t: len(v) for t, v in groups[d, w].items()} for d in DESIGNS]
-        if any(c != counts[0] for c in counts):
-            raise ValueError(f"Unmatched sample counts in {w}")
-        for d in DESIGNS:
-            trials = groups[d, w]
-            values = sorted(x for trial in trials.values() for x in trial)
-            mids = [median(trials[t]) for t in sorted(trials)]
-            trial_values[d, w] = mids
-            n = len(values)
-            stats[d, w] = {
-                "design": d,
-                "workload": w,
-                "n": n,
-                "trials": len(mids),
-                "median_us": median(values),
-                "p95_us": values[math.ceil(0.95 * n) - 1] if n >= 100 else "",
-                "trial_min_us": min(mids),
-                "trial_max_us": max(mids),
-            }
+    trial_values = {
+        key: [median(trials[t]) / 1000 for t in sorted(trials)] for key, trials in groups.items()
+    }
     storage = {d: [0, 0, 0] for d in DESIGNS}
     for r in read_csv(path / "storage.csv"):
         for i, key in enumerate(("heap", "toast", "indexes")):
@@ -87,16 +73,16 @@ def load(path):
         "trial_values": trial_values,
         "controls": read("controls.json"),
         "trace": read("traces.json"),
+        "probe_us": {k: median(times) / 1000 for k, times in probes.items()},
         "order": read("order.json"),
+        "costs": read_csv(path / "write-cost.csv"),
+        "build": read_csv(path / "build.csv"),
+        "study": read("controls-study.json"),
+        "extras": read("extras.json"),
+        "startup": read("startup.json"),
+        "service": read("service.json"),
+        "paced": read("paced.json"),
     }
-
-
-def summarize(run):
-    records = list(run["stats"].values())
-    with (run["path"] / "summary.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=records[0].keys(), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(records)
 
 
 def plan_lines(plan, depth=0):
@@ -120,10 +106,13 @@ def storage_table(run):
     for d, (name, _) in DESIGNS.items():
         row = amounts[d]
         bars = "".join(f'<i style="--share:{v * 100 / limit:.5f}%"></i>' for v in row)
-        vals = "".join(f"<span>{v / 2**20:,.1f}</span>" for v in row)
+        vals = "".join(
+            f'<span><small class="sr-only">{label} MiB </small>{v / 2**20:,.1f}</span>'
+            for label, v in zip(("Heap", "TOAST", "Indexes"), row, strict=True)
+        )
         chunks.append(
             f'<div class="store"><span>{name}</span><span class="bar">{bars}</span>'
-            f"{vals}<b>{sum(row) / 2**20:,.1f}</b></div>"
+            f'{vals}<b><small class="sr-only">Total MiB </small>{sum(row) / 2**20:,.1f}</b></div>'
         )
     return "".join(chunks)
 
@@ -140,6 +129,17 @@ def evidence(base):
         "manifest.json": "Run manifest",
         "indexes.csv": "Index definitions",
         "controls.json": "Alternate operators",
+        "plan-index.json": "Plan index",
+        "write-cost.csv": "WAL and row counters",
+        "build.csv": "Build times",
+        "startup.json": "First calls",
+        "controls-study.json": "Query experiments",
+        "extras.json": "Write experiments",
+        "service.json": "Closed-loop results",
+        "service.csv.gz": "Closed-loop samples",
+        "paced.json": "Paced results",
+        "paced.csv.gz": "Paced samples",
+        "preflight.json": "Run configuration",
         "setup.sql": "Setup SQL",
         "settings.json": "PostgreSQL settings",
         "relations.csv": "Table sizes",
@@ -159,22 +159,13 @@ def large_scope(run):
     )
 
 
-def validate_pair(first, second):
-    if any(first["meta"][k] != second["meta"][k] for k in ("rows", "seed")):
-        raise ValueError("Refusing comparison of different populations")
-    if not first["meta"]["checksums"] or first["meta"]["checksums"] != second["meta"]["checksums"]:
-        raise ValueError("Mismatched or missing catalog and trace digests")
-    if first["checks"] != second["checks"]:
-        raise ValueError("Mismatched correctness checks")
-    if first["order"] != second["order"] or first["sql"] != second["sql"]:
-        raise ValueError("Runs must use identical execution orders and queries")
-
-
 def icon(key):
     return f'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="{ICONS[key]}"/></svg>'
 
 
 def rate(ratio):
+    if 0.9995 <= ratio < 1:
+        return "&gt;99.9%"
     if ratio < 0.00001:
         return "&lt;0.001%"
     return f"{ratio * 100:.3f}%" if ratio < 0.01 else f"{ratio * 100:.1f}%"
@@ -232,7 +223,7 @@ def ranking(runs, w, index):
             win = " win" if ratio == 1 else ""
             prefix = f"Run {j + 1}" if compare else "Median"
             bars.append(
-                f'<div class="speed{win}" data-label="{prefix}"><span class="track"><i style="--width:{ratio * 100:.8f}%"></i></span><span>{rate(ratio)}</span></div>'
+                f'<div class="speed{win}" data-label="{prefix}"><span class="track"><i style="--width:{ratio * 100:.8f}%"></i></span><span><small class="sr-only">{prefix} relative speed </small>{rate(ratio)}</span></div>'
             )
             times.append(
                 f'<span class="time{win}"><small>{prefix}</small>{micros(mid(r, d, w))}</span>'
@@ -250,7 +241,7 @@ def ranking(runs, w, index):
             f'<div class="bars">{"".join(bars)}</div>{"".join(times)}</div>'
         )
     note = (
-        "Run 1 above, Run 2 below. Each run has its own baseline. Positive changes mean higher latency."
+        "Ranked by Run 1. Each run has its own baseline. Positive changes mean higher latency."
         if compare
         else "Longer bars are faster. Relative speed = fastest median ÷ each median."
     )
@@ -265,9 +256,12 @@ def ranking(runs, w, index):
 
 def supporting(run, w, base):
     queries = [
-        f"<p>{WORKLOADS[w][1]}</p><p>Representative plans use the first parameter set outside the timed trials.</p>"
+        f"<p>{WORKLOADS[w][1]}</p><p>Plan trees show the first probe. PostgreSQL ran EXPLAIN ANALYZE separately and rolled back any writes.</p>"
     ]
     trials = []
+    fastest = [
+        min(run["trial_values"][d, w][i] for d in DESIGNS) for i in range(run["meta"]["trials"])
+    ]
     for d in ranks(run, w):
         name = DESIGNS[d][0]
         lines = "\n".join(plan_lines(run["plans"][d, w]))
@@ -275,19 +269,38 @@ def supporting(run, w, base):
             f'<h4>{name} · <a href="{base}plans/{d}-{w}.json">Full plan</a></h4>'
             f"<pre>{escape(run['sql'][d][w].strip())}</pre><pre>{escape(lines)}</pre>"
         )
+        if w in ("selective", "broad", "nested", "range"):
+            links = " ".join(
+                f'<a href="{base}plans/{d}-{w}-p{n}.json">Probe {n}</a>'
+                for n in range(2, len(run["trace"][w]) + 1)
+            )
+            queries.append(f'<div class="links">{links}</div>')
         if w in run["controls"].get(d, {}):
             queries.append(
-                f'<a href="{base}plans/{d}-{w}-control.json">Alternate operator plan</a>'
+                f'<p><a href="{base}plans/{d}-{w}-control.json">Alternate operator plan</a></p>'
+                f"<pre>{escape(run['controls'][d][w].strip())}</pre>"
             )
         values = run["trial_values"][d, w]
         stats = run["stats"][d, w]
         series = " · ".join(map(micros, values))
+        leads = sum(v == best for v, best in zip(values, fastest, strict=True))
         trials.append(
             f'<div class="series"><b>{name}</b><span>{series}</span>'
-            f"<small>Median {micros(stats['median_us'])} · P95 {micros(stats['p95_us'])} · Range {micros(min(values))} to {micros(max(values))}</small></div>"
+            f"<small>Fastest in {leads} of {len(values)} trials · Range {micros(min(values))} to {micros(max(values))}"
+            f" · Mean per call {micros(stats['mean_us'])} · Total {stats['total_us'] / 1000:,.2f} ms</small></div>"
         )
     if w in ("selective", "broad", "nested", "range"):
         counts = run["checks"]["reads"]["rel"][w]
+        queries.append(
+            table(
+                "Median latency by probe",
+                ["Design", *(f"{i} · {count:,} matches" for i, count in enumerate(counts, 1))],
+                [
+                    (name, *(micros(run["probe_us"][d, w, i]) for i in range(1, len(counts) + 1)))
+                    for d, (name, _) in DESIGNS.items()
+                ],
+            )
+        )
         queries.append("<h4>Parameters and order</h4>")
         for i, params in enumerate(run["trace"][w], 1):
             values = escape(", ".join(map(str, params)))
@@ -299,6 +312,11 @@ def supporting(run, w, base):
     return "".join(queries), "".join(trials)
 
 
+def leaders(data, w):
+    fastest = min(mid(data, d, w) for d in DESIGNS)
+    return {d for d in DESIGNS if mid(data, d, w) == fastest}
+
+
 def replication(runs):
     if len(runs) < 2:
         return ""
@@ -306,17 +324,403 @@ def replication(runs):
         abs(100 * (mid(runs[1], d, w) / mid(runs[0], d, w) - 1)) for d in DESIGNS for w in WORKLOADS
     ]
     note = (
-        f"The median absolute change across {len(changes)} comparisons was {median(changes):.2f}%."
+        f"Across {len(changes)} design and workload pairs, the median absolute change in median latency "
+        f"from Run 1 to Run 2 was {median(changes):.2f}%. The largest was {max(changes):.2f}%."
     )
+    same = sum(leaders(runs[0], w) == leaders(runs[1], w) for w in WORKLOADS)
+    note += f" The same design or tied group led in {same} of {len(WORKLOADS)} workloads."
     if all(reversed_order(r) for r in runs):
         count, n = reversal_count(runs)
         note += f" Full product lookups and brand counts ranked the designs in reverse order by pooled median in both runs. The reversal held in {count} of {n} trial pairs matched by trial number."
     return f"<h3>Across runs</h3><p>{note} Load and cache state can affect timings.</p>"
 
 
-def render(run, repeat=None):
-    if repeat:
-        validate_pair(run, repeat)
+def table(title, columns, rows):
+    heads = "".join(f'<th scope="col">{escape(h)}</th>' for h in columns)
+    body = []
+    for label, *values in rows:
+        cells = "".join(f"<td>{escape(str(value))}</td>" for value in values)
+        body.append(f'<tr><th scope="row">{escape(label)}</th>{cells}</tr>')
+    return (
+        f'<div class="scroll" tabindex="0" role="group" aria-label="{escape(title)}">'
+        f"<table><caption>{escape(title)}</caption><thead><tr>{heads}</tr></thead>"
+        f"<tbody>{''.join(body)}</tbody></table></div>"
+    )
+
+
+def seed_study_panel(runs, variation):
+    if not variation:
+        return ""
+    base = _base(variation["path"], runs[0]["path"])
+    m = variation["meta"]
+
+    def names(data, w):
+        best = leaders(data, w)
+        return " / ".join(name for d, (name, _) in DESIGNS.items() if d in best)
+
+    rows = [
+        (title, *(names(r, w) for r in [*runs, variation])) for w, (title, _) in WORKLOADS.items()
+    ]
+    return (
+        '<details id="variation"><summary>'
+        + icon("book")
+        + "Seed sensitivity <small>Separate population and trace</small>"
+        + icon("down")
+        + "</summary>"
+        f"<p>The additional run used catalog seed {m['seed']} and trace seed {m['trace_seed']}. "
+        "It stays separate from the matched pair. Changes can reflect the data, the probes, the order or system load.</p>"
+        + table(
+            "Fastest pooled median within each run",
+            ["Workload", "Run 1", "Run 2", "Seed variation"],
+            rows,
+        )
+        + f'<div class="links"><a href="{base}report.html">Open seed variation</a>'
+        f'<a href="{base}matrix.svg">All workloads</a><a href="{base}summary.csv">Summary</a>'
+        f'<a href="{base}samples.csv">Samples</a><a href="{base}manifest.json">Manifest</a></div></details>'
+    )
+
+
+def write_cost(run):
+    rows = []
+    for d, (name, _) in DESIGNS.items():
+        build = sum(int(r["ns"]) for r in run["build"] if r["design"] == d)
+        vals = [name, f"{build / 1e9:,.3f} s"]
+        for task in ("insert", "update", "large_update"):
+            blocks = [r for r in run["costs"] if r["design"] == d and r["workload"] == task]
+            n = run["stats"][d, task]["n"]
+            wal = sum(int(row["wal_bytes"]) for row in blocks)
+            vals.append(f"{wal / n / 1024:,.2f}")
+            if task != "insert":
+                hot = sum(int(row["hot_updated"]) for row in blocks)
+                vals.append(f"{hot / n:.1%}")
+        rows.append(vals)
+    return table(
+        "Setup time and write-ahead log per operation (KiB)",
+        ["Design", "Setup", "Insert", "Update", "HOT", "Large update", "HOT"],
+        rows,
+    )
+
+
+def write_experiments(run):
+    data = run["extras"]
+    calls = len(data["stock"]["rel"]["ns"])
+    panels = [
+        f"<h4>Separate write experiments</h4><p>Each condition uses one pass of {calls} writes. "
+        f"The stock test uses the full catalog. Fillfactor and brand tests use a subset of {data['subset_rows']:,} products. "
+        "The description test inserts into empty tables. Treat these small samples as diagnostics.</p>"
+    ]
+    for study, title in (
+        ("stock", "Increment stock"),
+        ("length", "Insert by description length"),
+        ("fillfactor", "Update reviews by table fillfactor"),
+        ("brand", "Primary key plus one brand index"),
+    ):
+        heads = ["Design", "Median", "WAL KiB/call"]
+        if study != "length":
+            heads.append("HOT")
+        if study in ("brand", "fillfactor"):
+            heads.append("Table + indexes (MiB)")
+        if study == "brand":
+            heads.extend(["Full product", "Brand count"])
+        rows = []
+        for key in sorted(data[study]):
+            arm = data[study][key]
+            name = DESIGNS[arm["design"]][0]
+            if study == "length":
+                name += " · 96 bytes" if arm["variant"] == "short" else " · 5,120 bytes"
+            elif study == "fillfactor":
+                name += " · " + arm["variant"] + "%"
+            values = [
+                name,
+                micros(median(arm["ns"]) / 1000),
+                f"{arm['wal_bytes'] / calls / 1024:,.2f}",
+            ]
+            if study != "length":
+                values.append(f"{arm['hot_updated'] / calls:.1%}")
+            if study in ("brand", "fillfactor"):
+                values.append(f"{arm['total_bytes'] / 2**20:.2f}")
+            if study == "brand":
+                values.extend(micros(median(arm[k]) / 1000) for k in ("point_ns", "count_ns"))
+            rows.append(values)
+        panels.append(table(title, heads, rows))
+    return "".join(panels)
+
+
+def service_panel(run):
+    sections = []
+    for mode in ("service", "paced"):
+        study = run[mode]
+        conf = study["config"]
+        paced = mode == "paced"
+        load = f"Paced at {conf['target_ops_s']:,} calls/s" if paced else "Closed loop"
+        auto = "on" if conf["autovacuum"] else "off"
+        sections.append(
+            f"<h4>{load}</h4><p>{conf['clients']} clients × {conf['per_client']:,} calls each. "
+            f"Autovacuum {auto}. GIN pending list limit {conf['gin_limit_kb']:,} kB"
+            + (" (lowered for this test)." if conf["gin_limit_artificially_lowered"] else ".")
+            + "</p>"
+        )
+        heads = ["Design", "Calls/s", "P50", "P95", "P99", "Update P99", "WAL (MiB)"]
+        rows = []
+        for d, (name, _) in DESIGNS.items():
+            item = study["designs"][d]
+            s = item["summary"]
+            row = [
+                name,
+                f"{s['ops_s']:,.1f}",
+                *(micros(s[p] / 1000) for p in ("p50_ns", "p95_ns", "p99_ns")),
+                micros(s["by_operation"]["update"]["p99_ns"] / 1000),
+                f"{item['wal_bytes'] / 2**20:,.2f}",
+            ]
+            if paced:
+                row.extend(
+                    [
+                        micros(s["lag"]["p95_ns"] / 1000) if s["lag"]["p95_ns"] else "0 µs",
+                        micros(s["scheduled_to_finish"]["p95_ns"] / 1000),
+                        f"{s['late_one_period']:,}",
+                        item["after"]["autovacuum_count"] - item["before"]["autovacuum_count"],
+                    ]
+                )
+            rows.append(row)
+        if paced:
+            heads.extend(["Lag P95", "End-to-end P95", "Late calls", "Autovacuums"])
+            sections.append(
+                "<p>Lag measures delay before a scheduled call starts. End-to-end time includes that delay. Late calls started at least one client interval behind schedule. Autovacuums count recorded completions on the products table during the burst.</p>"
+            )
+        sections.append(table(f"{load} · observed throughput and call times", heads, rows))
+        gin = study["designs"]["gin"]
+        sections.append(
+            f"<p>After the burst, explicit GIN cleanup processed {gin['clean_pages']:,} pending pages in {micros(gin['clean_ns'] / 1000)}. VACUUM on that table took {micros(gin['vacuum_ns'] / 1000)}. Both fall outside the measured window.</p>"
+        )
+    return "".join(sections)
+
+
+def diagnostics(run):
+    data = run["study"]
+    blocks = {
+        (b["study"], b["design"], b["variant"]): micros(b["median_x2_ns"] / 2000)
+        for b in data["blocks"]
+    }
+    cycles = data["blocks"][0]["cycles"]
+    names = {d: name for d, (name, _) in DESIGNS.items()}
+    names["directed"] = "Relational · directed"
+
+    def results(title, specs, layouts=DESIGNS):
+        rows = [
+            (names[d], *(blocks.get((study, d, arm), "—") for _, study, arm in specs))
+            for d in layouts
+        ]
+        return table(title, ["Design", *(label for label, _, _ in specs)], rows)
+
+    sections = [
+        f"<p>Each query block uses one warm pass and {cycles} timed pass{'es' if cycles > 1 else ''}. Cells show medians. A dash marks an untested combination. Single-probe counts have very few observations.</p>"
+    ]
+    sections.append(
+        results(
+            "Product lookup and ordered listings",
+            [
+                ("Full product", "point", "unprepared"),
+                ("Generic plan", "point", "generic"),
+                ("ID, title, price", "projection", "unprepared"),
+                ("Brand page ≤ 20", "page", "rare"),
+            ],
+            names,
+        )
+    )
+    sections.append(
+        "<p>The generic plan reuses a prepared full-product query. The directed query uses the category to select a subtype. The brand page returns listing fields ordered by ID.</p>"
+    )
+    sections.append(
+        results(
+            "Counts by brand and warranty",
+            [
+                ("Brand 1", "brand", "popular"),
+                ("Rare brand", "brand", "rare"),
+                ("Absent brand", "brand", "absent"),
+                ("Apparel · 12 mo", "warranty", "common"),
+                ("Apparel · 60 mo", "warranty", "rare"),
+            ],
+        )
+    )
+    sections.append(
+        results(
+            "Brand counts with the alternate operator",
+            [
+                ("Brand 1", "operator", "popular"),
+                ("Rare brand", "operator", "rare"),
+                ("Absent brand", "operator", "absent"),
+            ],
+            ("plain", "gin", "expr"),
+        )
+    )
+    sections.append(
+        "<p>Plain JSONB and GIN switch from containment to scalar equality. JSONB with expression indexes switches to containment.</p>"
+    )
+    sections.append(
+        results(
+            "Price windows starting at 5,000 cents",
+            [("100 cents", "price", "100"), ("2,500 cents", "price", "2500")],
+        )
+    )
+    sections.append(
+        results(
+            "Category counts and alternate predicates",
+            [
+                ("Sports", "category", "sports"),
+                ("Alternate sports", "category_alt", "sports"),
+                ("Apparel", "category", "apparel"),
+                ("Alternate apparel", "category_alt", "apparel"),
+                ("Alternate 12 mo", "warranty_alt", "common"),
+                ("Alternate 60 mo", "warranty_alt", "rare"),
+            ],
+            ("plain", "gin", "expr"),
+        )
+    )
+    indexes = {r["design"]: r for r in data["indexes"] if "connector_idx" in r["sql"]}
+    rows = []
+    for d in DESIGNS:
+        info = indexes.get(d)
+        rows.append(
+            (
+                names[d],
+                blocks["connector", d, "before"],
+                blocks["connector", d, "after"],
+                micros(info["build_ns"] / 1000) if info else "—",
+                f"{info['main_bytes'] / 2**20:,.2f}" if info else "—",
+            )
+        )
+    sections.append(
+        table(
+            "USB-C counts before and after indexing",
+            ["Design", "Before", "After", "Index build", "Index MiB"],
+            rows,
+        )
+    )
+    sections.append(
+        "<p>Plain JSONB gained a document GIN index. The existing GIN design stayed unchanged. Other layouts gained a connector B-tree. Sizes cover each new index’s main fork.</p>"
+    )
+    rows = []
+    for state in ("clean", "dirty", "vacuumed"):
+        visibility = data["visibility"][state]
+        visible = visibility["all_visible"]
+        rows.append(
+            (
+                state.capitalize(),
+                f"{visible / visibility['pages']:.1%}" if visible is not None else "—",
+                *(
+                    blocks["coverage", "generated", f"{state}:{key}:{flag}"]
+                    for key in ("column", "expression")
+                    for flag in ("on", "off")
+                ),
+            )
+        )
+    sections.append(
+        table(
+            "Brand count on one table with both indexes",
+            [
+                "Stage",
+                "All-visible pages",
+                "Typed · on",
+                "Typed · off",
+                "Expression · on",
+                "Expression · off",
+            ],
+            rows,
+        )
+    )
+    sections.append(
+        "<p>On allows index-only scans. Off disables them. The dirty phase rewrote every hundredth row before the final vacuum. The plan in the query experiment file shows which scan PostgreSQL chose.</p>"
+    )
+    sections.append(
+        "<h4>First call after warmup</h4><p>Each pair shows the median first call and the median for the same probe one pass later. Python ran garbage collection before warmup, between warmup and timing, or before warmup with a 3 ms pause after it.</p>"
+    )
+    samples = defaultdict(list)
+    for block in run["startup"]:
+        events = block["events"]
+        samples[block["task"], block["design"], block["arm"]].append(
+            (events[0][3], events[len(events) // 2][3])
+        )
+    for w in ("point", "selective"):
+        rows = []
+        for d in DESIGNS:
+            if (w, d, "before") not in samples:
+                continue
+            row = [names[d]]
+            for arm in ("before", "between", "idle"):
+                series = zip(*samples[w, d, arm], strict=True)
+                row.append(" / ".join(micros(median(group) / 1000) for group in series))
+            rows.append(row)
+        sections.append(table(WORKLOADS[w][0], ["Design", "Before", "Between", "Pause"], rows))
+    return "".join(sections)
+
+
+def _base(folder, target):
+    return escape(quote(os.path.relpath(folder, target))) + "/"
+
+
+def maintenance_panel(folder, target):
+    data = sustain.validate(folder)
+    base = _base(folder, target)
+    rows = []
+    for i, arm in enumerate(data["arms"], 1):
+        m = arm["measured"]
+        summary = m["summary"]
+        rows.append(
+            (
+                f"{i} · {DESIGNS[arm['design']][0]}",
+                f"{summary['elapsed_ns'] / 1e9:.2f}",
+                f"{summary['ops_s']:,.0f}",
+                micros(summary["p99_ns"] / 1000),
+                micros(summary["max_ns"] / 1000),
+                f"{m['wal_bytes'] / 2**20:.1f}",
+                str(m["autovacuums"]),
+            )
+        )
+    return (
+        '<details id="maintenance"><summary>Background maintenance <small>Separate 50,000-product test</small>'
+        + icon("down")
+        + "</summary>"
+        "<p>Two clients warmed each clone with 10,000 calls combined. Two new clients then made 160,000 calls on that same live database. Every 20 calls included eight full reads from a reserved pool, two five-ID lists and ten review increments. Five increments targeted one shared row. No query searched via GIN.</p>"
+        "<p>Autovacuum used a one-second launcher interval and a 5% vacuum scale factor. GIN kept its normal 4 MiB limit. Only GIN had pending-list sampling. WAL covers the cluster. Short observation windows cannot establish equilibrium or explain individual latency spikes.</p>"
+        + table(
+            "Measured window after warmup",
+            ["Order · layout", "Seconds", "Calls/s", "P99", "Maximum", "WAL MiB", "Autovacuums"],
+            rows,
+        )
+        + f'<div class="links"><a href="{base}manifest.json">Intervals and maintenance</a><a href="{base}calls.csv.gz">Raw calls</a><a href="{base}preflight.json">Configuration</a></div></details>'
+    )
+
+
+def render(run, repeat=None, variation=None, sustained=None):
+    """Validate all inputs before publishing anything. Never write into a repeat."""
+
+    def folder(item):
+        return Path(item["path"] if isinstance(item, dict) else item)
+
+    primary = folder(run)
+    if variation is not None:
+        if repeat is None:
+            raise ValueError("Seed variation requires a pair of matched runs")
+        verify.variation(primary, folder(repeat), folder(variation))
+    elif repeat is not None:
+        verify.compare(primary, folder(repeat))
+    for folder_path in [primary] + ([folder(variation)] if variation is not None else []):
+        for name in ("report.html", "matrix.svg", "share.svg"):
+            dest = folder_path / name
+            if dest.is_symlink() or (
+                dest.exists() and (not dest.is_file() or dest.stat().st_nlink != 1)
+            ):
+                raise ValueError(f"Unsafe report destination {dest}")
+    first = load(primary)
+    second = load(folder(repeat)) if repeat is not None else None
+    separate = load(folder(variation)) if variation is not None else None
+    panel = maintenance_panel(Path(sustained), primary) if sustained else ""
+    if separate:
+        _render(separate, seed_study=True)
+    _render(first, second, separate, maintenance=panel)
+
+
+def _render(run, repeat=None, variation=None, seed_study=False, maintenance=""):
     runs = [run, repeat] if repeat else [run]
     target = run["path"]
     project = Path(__file__).resolve().parent
@@ -332,12 +736,19 @@ def render(run, repeat=None):
         else "<span>Run 1</span>"
     )
     parts = {
-        "REPO": escape(os.path.relpath(project, target)),
+        "REPO": _base(project, target).removesuffix("/"),
+        "DESIGNS": str(len(DESIGNS)),
+        "SERVICE": "",
+        "MAINTENANCE": maintenance,
+        "COST": "",
+        "DIAGNOSTICS": "",
+        "SEEDS": seed_study_panel(runs, variation),
         "RUNS": str(len(runs)),
         "SWITCH": switches,
         "TRIALS": str(meta["trials"]),
         "COUNT": f"{sum(s['n'] for r in runs for s in r['stats'].values()):,}",
-        "MODE": "Smoke test · " if meta["smoke"] else "",
+        "MODE": ("Smoke test · " if meta["smoke"] else "")
+        + ("Seed variation · " if seed_study else ""),
         "POP": population(run),
         "VERSION": escape(version(run)),
         "SCOPE": large_scope(run),
@@ -354,8 +765,7 @@ def render(run, repeat=None):
         "LINKS": "",
     }
     for i, data in enumerate(runs):
-        summarize(data)
-        base = escape(os.path.relpath(data["path"], target)) + "/"
+        base = _base(data["path"], target)
         hidden = "hidden" if i else ""
         for w in WORKLOADS:
             parts["BOARDS"] += ranking([data], w, i)
@@ -368,8 +778,16 @@ def render(run, repeat=None):
         parts["STORAGE"] += (
             f'<div data-set="{i}" {hidden}><h3>Run {i + 1}</h3>{storage_table(data)}</div>'
         )
+        for key, body in (
+            ("COST", write_cost(data) + write_experiments(data)),
+            ("SERVICE", service_panel(data)),
+            ("DIAGNOSTICS", diagnostics(data)),
+        ):
+            parts[key] += f'<div data-set="{i}" {hidden}><h3>Run {i + 1}</h3>{body}</div>'
         m = data["meta"]
-        host = escape(f"{m['cpu']} · {m['memory'] / 2**30:g} GiB RAM · Seed {m['seed']}")
+        host = escape(
+            f"{m['run_id'][:8]} · {m['cpu']} · {m['memory'] / 2**30:g} GiB RAM · Catalog seed {m['seed']} · Trace seed {m['trace_seed']}"
+        )
         parts["LINKS"] += (
             f'<h3>Run {i + 1}</h3><p>{host}</p><div class="links">{evidence(base)}</div>'
         )
@@ -401,5 +819,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("run", type=Path)
     cli.add_argument("repeat", type=Path, nargs="?")
+    cli.add_argument("--variation", type=Path, help="Additional run with different seeds")
+    cli.add_argument("--sustained", type=Path, help="Separate background maintenance study")
     args = cli.parse_args()
-    render(load(args.run), load(args.repeat) if args.repeat else None)
+    render(args.run, args.repeat, args.variation, args.sustained)

@@ -1,11 +1,11 @@
 [
   {
-    "Execution Time": 0.715,
+    "Execution Time": 0.356,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 0.691,
-      "Actual Total Time": 0.691,
+      "Actual Startup Time": 0.35,
+      "Actual Total Time": 0.35,
       "Async Capable": false,
       "Local Dirtied Blocks": 0,
       "Local Hit Blocks": 0,
@@ -14,6 +14,9 @@
       "Local Read Blocks": 0,
       "Local Written Blocks": 0,
       "Node Type": "Aggregate",
+      "Output": [
+        "count(*)"
+      ],
       "Parallel Aware": false,
       "Partial Mode": "Simple",
       "Plan Rows": 1,
@@ -22,12 +25,12 @@
         {
           "Actual Loops": 1,
           "Actual Rows": 188,
-          "Actual Startup Time": 0.602,
-          "Actual Total Time": 0.608,
+          "Actual Startup Time": 0.337,
+          "Actual Total Time": 0.341,
           "Alias": "products",
           "Async Capable": false,
           "Heap Fetches": 0,
-          "Index Cond": "(brand = 3620)",
+          "Index Cond": "(products.brand = 3620)",
           "Index Name": "brand_idx",
           "Local Dirtied Blocks": 0,
           "Local Hit Blocks": 0,
@@ -36,16 +39,20 @@
           "Local Read Blocks": 0,
           "Local Written Blocks": 0,
           "Node Type": "Index Only Scan",
+          "Output": [
+            "brand"
+          ],
           "Parallel Aware": false,
           "Parent Relationship": "Outer",
-          "Plan Rows": 194,
+          "Plan Rows": 195,
           "Plan Width": 0,
           "Relation Name": "products",
           "Rows Removed by Index Recheck": 0,
           "Scan Direction": "Forward",
+          "Schema": "rel",
           "Shared Dirtied Blocks": 0,
           "Shared Hit Blocks": 0,
-          "Shared I/O Read Time": 0.567,
+          "Shared I/O Read Time": 0.306,
           "Shared I/O Write Time": 0.0,
           "Shared Read Blocks": 4,
           "Shared Written Blocks": 0,
@@ -54,7 +61,7 @@
           "Temp I/O Write Time": 0.0,
           "Temp Read Blocks": 0,
           "Temp Written Blocks": 0,
-          "Total Cost": 7.82,
+          "Total Cost": 7.84,
           "WAL Bytes": 0,
           "WAL FPI": 0,
           "WAL Records": 0
@@ -62,17 +69,17 @@
       ],
       "Shared Dirtied Blocks": 0,
       "Shared Hit Blocks": 0,
-      "Shared I/O Read Time": 0.567,
+      "Shared I/O Read Time": 0.306,
       "Shared I/O Write Time": 0.0,
       "Shared Read Blocks": 4,
       "Shared Written Blocks": 0,
-      "Startup Cost": 8.3,
+      "Startup Cost": 8.33,
       "Strategy": "Plain",
       "Temp I/O Read Time": 0.0,
       "Temp I/O Write Time": 0.0,
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0,
-      "Total Cost": 8.31,
+      "Total Cost": 8.34,
       "WAL Bytes": 0,
       "WAL FPI": 0,
       "WAL Records": 0
@@ -86,7 +93,7 @@
       "Local Written Blocks": 0,
       "Shared Dirtied Blocks": 0,
       "Shared Hit Blocks": 12,
-      "Shared I/O Read Time": 0.287,
+      "Shared I/O Read Time": 0.18,
       "Shared I/O Write Time": 0.0,
       "Shared Read Blocks": 3,
       "Shared Written Blocks": 0,
@@ -95,7 +102,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.343,
+    "Planning Time": 0.214,
     "Triggers": []
   }
 ]

@@ -1,0 +1,2358 @@
+{
+  "plans/expr-broad-control.json": {
+    "control": true,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5fc38179a69d05f419218198969b5e4c90daa7395c164785111d337cac43070a",
+    "sql": "SELECT count(*) FROM expr.products WHERE doc @> %s::jsonb",
+    "workload": "broad"
+  },
+  "plans/expr-broad-p2.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"sports\"}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3e3b86e888182b1c39128dbafb4e4b77c2f04accd83dcfd995e6fdfb8e19c8cd",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/expr-broad-p3.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"electronics\"}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a3e9f59e0628b00d4c28250cafc7dc77413577854558691edccc88fb9cc09652",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/expr-broad-p4.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"home\"}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "11e62f4777ef96bbb64e9b3db81fae3683a9642912d30baadbee7869b9a5ff6c",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/expr-broad.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "e618c0bfc44f53c8db5e051ca050d9aefb874e4fa08d0075188e96130f631813",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/expr-insert.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      1000001
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "eec20f07ac8b9bfb0a9bb8d8fc13fa244980e1639ccbfb745edd11e62eed19a4",
+    "sql": "INSERT INTO expr.products SELECT id, doc FROM public.source WHERE id=%s::bigint RETURNING id",
+    "workload": "insert"
+  },
+  "plans/expr-large_update.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      267584
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a245a353e277aad7dd631f89fce3db89c5a95b05033decbe1320bdffec9894d7",
+    "sql": "UPDATE expr.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "large_update"
+  },
+  "plans/expr-nested-control.json": {
+    "control": true,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3874f935d1d9432b035f798bd278f5c82609a5e4747bc8522ca45dc0cdc502d7",
+    "sql": "SELECT count(*) FROM expr.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/expr-nested-p2.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"sports\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6266d73b4b90f1dc190ffcd60e3c800938169e0f5a046543cc18bbbf1a0289e8",
+    "sql": "SELECT count(*) FROM expr.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/expr-nested-p3.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "d5613da5e5896cb257bf9762438cb32198c5c3145df1c94f380497429a228621",
+    "sql": "SELECT count(*) FROM expr.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/expr-nested-p4.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"home\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5bd84e7ff3cf56b005404487a543e7d071a91f9ad5b924d3eabf00ed3470c5ff",
+    "sql": "SELECT count(*) FROM expr.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/expr-nested-p5.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "dabea8d94d82c80476b21d7e9fd50963ea247f15c6503fa07df79dd8832b9350",
+    "sql": "SELECT count(*) FROM expr.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/expr-nested.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "2b0e502a3f3d84bd5f23af52cfc0483b8dc11dfd8125bb2fe410af67ed5ecbf0",
+    "sql": "SELECT count(*) FROM expr.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/expr-point.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      161902
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "736bd3ff8d9466ac993e28e35f9990e6027e39c4f193f0a4d97dbd3c896f15ef",
+    "sql": "SELECT id, doc::text FROM expr.canonical WHERE id = %s::bigint",
+    "workload": "point"
+  },
+  "plans/expr-range-p2.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      5000,
+      5100
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "f6a788247ed63783513aacae6fd2b87de39c0f75a57fee4375c38cea21a1985e",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/expr-range-p3.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      9300,
+      9400
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "9a973f1a5037ac09a8f1d7aed823bc746dd7e28c728310a5027d627c73c818c1",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/expr-range-p4.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      8100,
+      8200
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "f78637bb3350d591fa99d97c2d57bf1fde5c0e64371e387547e3093168e55f42",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/expr-range-p5.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      7500,
+      7600
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a9bd4822f48ba4e0670ca06fb1e2e95304e5f1228993b3bd8ca32f22b692e382",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/expr-range.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      6700,
+      6800
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5a4ff46110d5a94b4bd2e03ebb448778ddcfb028467e727626d17a0500a3e5ca",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/expr-selective-control.json": {
+    "control": true,
+    "design": "expr",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "b3c30b3d8ae354ab6831558333325cb7854e806fb64813c4ebb6af74813cf6cd",
+    "sql": "SELECT count(*) FROM expr.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/expr-selective-p2.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"brand\": 4067}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "82fad648b21cf00a0384d1c70e90a40583dd210b97784343427ac67b9bb193a9",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/expr-selective-p3.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"brand\": 1975}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "c3ec6fbec9cffc4884cd32c6db2b6cfa362ce1097513b16387bd2d08409500d9",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/expr-selective-p4.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"brand\": 864}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "22b43e63bf1ef5ae632fcb82b3ee371ae13abbaa290997489b441a63234f2c62",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/expr-selective-p5.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"brand\": 1428}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "471f779adc643fea8b9f7c9e6f1afcab1887403ceb3ffa368648207915f1fc11",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/expr-selective.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "59ffa68e0ae2df3a4e921c37a20551473b69462c235334a8c5f5479eeff0a1ff",
+    "sql": "SELECT count(*) FROM expr.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/expr-update.json": {
+    "control": false,
+    "design": "expr",
+    "params": [
+      470789
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "8ced1f6be60316d70f64517d06a8edc1b2448653639a5a59659bc426e07f3f89",
+    "sql": "UPDATE expr.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "update"
+  },
+  "plans/flat-broad-p2.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"category\": \"sports\"}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "cd0e9a79c79532b8f1bbfaca800da57b4d67aedca9e2ad0cca2be6623aab29bc",
+    "sql": "SELECT count(*) FROM flat.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/flat-broad-p3.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"category\": \"electronics\"}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "c460c932eac3b35b852555a86f0fedf2121f792634dd0f62e18169b90b53d9bc",
+    "sql": "SELECT count(*) FROM flat.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/flat-broad-p4.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"category\": \"home\"}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "7c77e69aa77ed479cbb93c895c25aaa537387c8cffebd4e92423069dcb833f39",
+    "sql": "SELECT count(*) FROM flat.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/flat-broad.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "92875200f2c8170e84043a11ff6072424e64f4f090a449574347e1d6ac1e16ae",
+    "sql": "SELECT count(*) FROM flat.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/flat-insert.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      1000001
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "28f3c46204fc909d7631de6bedd2b2777b204c7f22f834971b7b49ca15669298",
+    "sql": "INSERT INTO flat.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',\n    (doc->>'price')::integer, (doc->>'stock')::integer,\n    (doc#>>'{attrs,warranty,months}')::integer, (doc#>>'{attrs,reviews}')::integer,\n    doc#>>'{attrs,note}', jsonb_exists(doc->'attrs','note'), doc#>>'{attrs,description}',\n    (doc#>>'{attrs,size}')::text, (doc#>>'{attrs,fabric}')::text,\n    (doc#>>'{attrs,watts}')::integer, (doc#>>'{attrs,connector}')::text,\n    (doc#>>'{attrs,width_mm}')::integer, (doc#>>'{attrs,finish}')::text,\n    (doc#>>'{attrs,weight_g}')::integer, (doc#>>'{attrs,activity}')::text FROM public.source WHERE id=%s::bigint RETURNING id",
+    "workload": "insert"
+  },
+  "plans/flat-large_update.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      267584
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "dbe86b889ebb066c41ef10a690a4bdeca279249bf8789ea060f194707e1167a6",
+    "sql": "UPDATE flat.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id",
+    "workload": "large_update"
+  },
+  "plans/flat-nested-p2.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"category\": \"sports\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "469392dcb9a76e2df341be88fa77076b03ef321821db706f06c7a60efc12b622",
+    "sql": "SELECT count(*) FROM flat.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/flat-nested-p3.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a76c9d98c90220676036f1024d3a6deee3ecde81a5578b08329869deef00f7c0",
+    "sql": "SELECT count(*) FROM flat.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/flat-nested-p4.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"category\": \"home\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "76624ff901c7fa04ebbaea1908784693781daf889afaf0f10cd604a90b458de3",
+    "sql": "SELECT count(*) FROM flat.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/flat-nested-p5.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "180f52c0ee6c80979819088c175663491ab06051927b2f0e69b2accff563a8fb",
+    "sql": "SELECT count(*) FROM flat.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/flat-nested.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "598e7d45c86392baf4d0c7abc2fea6a728e342741fece1e77756d4227ff7b0ad",
+    "sql": "SELECT count(*) FROM flat.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/flat-point.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      161902
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "c8be548f150f61ffb57f8033abead98eff9f0cf85a7c4bd06455483cf0c54f48",
+    "sql": "SELECT id, doc::text FROM flat.canonical WHERE id = %s::bigint",
+    "workload": "point"
+  },
+  "plans/flat-range-p2.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      5000,
+      5100
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "8564d517e098d1765cbe05943d4ef4e717b75cb5e3a95a1ce828cd9aa8aa2df5",
+    "sql": "SELECT count(*) FROM flat.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/flat-range-p3.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      9300,
+      9400
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "b04396fed1c4b24a6157f852b969733d82e7833adba3a97cb54946f634442ca9",
+    "sql": "SELECT count(*) FROM flat.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/flat-range-p4.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      8100,
+      8200
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "9c263f609b1b5d69c747fb1a4e10e5695445843b35087a8a15725212e8a741cd",
+    "sql": "SELECT count(*) FROM flat.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/flat-range-p5.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      7500,
+      7600
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5b0b4b3100b1e9927ca4a8f5ef40e92d35a0dcfd6c5a2b7266d0f878983e7502",
+    "sql": "SELECT count(*) FROM flat.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/flat-range.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      6700,
+      6800
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "7850583b214e34595d6fa3ee252571720a9e4838a3e87f9a9984c0b7506de20a",
+    "sql": "SELECT count(*) FROM flat.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/flat-selective-p2.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"brand\": 4067}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "864464439c73fd2c2b0bab708158a47ca9a5bcc5168e1e03febaee803465a959",
+    "sql": "SELECT count(*) FROM flat.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/flat-selective-p3.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"brand\": 1975}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "1db911244a984922959d9e7e72133cdb935328f8d57a9528601431ef646219f2",
+    "sql": "SELECT count(*) FROM flat.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/flat-selective-p4.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"brand\": 864}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "304bc9a86663eeb48d4c9db53e23ad2e7e2d6fdf0c95f864924cbfc4bbc0cda0",
+    "sql": "SELECT count(*) FROM flat.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/flat-selective-p5.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"brand\": 1428}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3fbaf5b794fe6fe0cfc5b6e3ceb100c2db36a523d9839d3e35ff67b99de1f5d7",
+    "sql": "SELECT count(*) FROM flat.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/flat-selective.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "76bb2bec5b3e4150fd467672c2cf14fff7bf3197fcbbb7cebbbff362370b65d6",
+    "sql": "SELECT count(*) FROM flat.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/flat-update.json": {
+    "control": false,
+    "design": "flat",
+    "params": [
+      470789
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "b1d339a677afa8963af91e95bdab50b170b623a130c0f758f8e6ec0833041bed",
+    "sql": "UPDATE flat.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id",
+    "workload": "update"
+  },
+  "plans/generated-broad-p2.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"category\": \"sports\"}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "0b41968b053432d9fa58a9688650652b5c581e8c2d7257d18edec933e875b649",
+    "sql": "SELECT count(*) FROM generated.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/generated-broad-p3.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"category\": \"electronics\"}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6282e019e4d383f1dce6657d0b639a3b6e4a825d1854b3bb41ab7e28a2ec3e4c",
+    "sql": "SELECT count(*) FROM generated.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/generated-broad-p4.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"category\": \"home\"}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "389a8b35f9e6bc30c4013abe4669188f90414e364fcceeb22bc18ba9142dc216",
+    "sql": "SELECT count(*) FROM generated.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/generated-broad.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "1119ee64d3594757f6d3652b802ab8e1e172756c40cd89e213316c989d3a9d15",
+    "sql": "SELECT count(*) FROM generated.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/generated-insert.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      1000001
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "477bdd9ec13e9d1d84063c852b1d41b548bf1f354ee891883c1a845d40e43af2",
+    "sql": "INSERT INTO generated.products (id, doc) SELECT id, doc FROM public.source WHERE id=%s::bigint RETURNING id",
+    "workload": "insert"
+  },
+  "plans/generated-large_update.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      267584
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a6a215be82a9f3d16a38faa01a6dd241745140acb8dab4a63442782b0d133b37",
+    "sql": "UPDATE generated.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "large_update"
+  },
+  "plans/generated-nested-p2.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"category\": \"sports\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "d2f80eb15032502ba2d601cfaef658df353b1e8f9bfdbc0c1664f4337b21e0f2",
+    "sql": "SELECT count(*) FROM generated.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/generated-nested-p3.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5cd9023b50c925ea692b17885683768c652131274526ce1ff75bdf9d1f0c04fb",
+    "sql": "SELECT count(*) FROM generated.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/generated-nested-p4.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"category\": \"home\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "df5925d47bc58d328f96b227d4c91b903be02bfb82f57870cfbe41d82c2b37b0",
+    "sql": "SELECT count(*) FROM generated.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/generated-nested-p5.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5a2a30a70b1f7ca953c3403808ab7a6943e4696bfb71dcc489b079d85a937d19",
+    "sql": "SELECT count(*) FROM generated.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/generated-nested.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "877ed8c16889e92b536ef6fa928b83f45a0dec08a91ad5916624a8cc2e542566",
+    "sql": "SELECT count(*) FROM generated.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/generated-point.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      161902
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "1854d5b4e066cf9794f594e87a4150bbbb62741ee8d3db0807d02bd51e125914",
+    "sql": "SELECT id, doc::text FROM generated.canonical WHERE id = %s::bigint",
+    "workload": "point"
+  },
+  "plans/generated-range-p2.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      5000,
+      5100
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "4986a527d3ca5dc022cc333421e55abb1ba991c8bd6919cc0be0fcbfbd64bb11",
+    "sql": "SELECT count(*) FROM generated.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/generated-range-p3.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      9300,
+      9400
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "701f556fd09f4e06b105b20ef0e79258f93f2583159800e9a187b8e3edcf1a25",
+    "sql": "SELECT count(*) FROM generated.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/generated-range-p4.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      8100,
+      8200
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6a46806c4a70855f602780eff9297a655aecc3f23b0175694eb98fc55cf45e7c",
+    "sql": "SELECT count(*) FROM generated.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/generated-range-p5.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      7500,
+      7600
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "d4c9fd21d995731b44a8621c1eb3067185ee2f94a0dede58f64350c75c3f7b85",
+    "sql": "SELECT count(*) FROM generated.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/generated-range.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      6700,
+      6800
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "f9c946745df3bc7c4219a761ebbae818c2729c2ec26f15ab9ac4849e68a7aad9",
+    "sql": "SELECT count(*) FROM generated.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/generated-selective-p2.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"brand\": 4067}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "4eee167a96004d8508c7a20a4f42b6f8e5e02ef71ac57bdeed0794226d3ed52f",
+    "sql": "SELECT count(*) FROM generated.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/generated-selective-p3.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"brand\": 1975}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "31934ed9a7ba1e1ad4b57eec2e9dfa21a3f23e6007feb7553af9d6c223485466",
+    "sql": "SELECT count(*) FROM generated.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/generated-selective-p4.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"brand\": 864}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "656d1fdd0365989d2dd43c86d3c6d716cf14ee96904e2529a9cba9664de216b8",
+    "sql": "SELECT count(*) FROM generated.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/generated-selective-p5.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"brand\": 1428}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6334c872461f656265ee621eea4994ae6ff7192e993e11236d29a3bc0eb25ba6",
+    "sql": "SELECT count(*) FROM generated.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/generated-selective.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "e8259b52892f7492aa84da2aa5dd5f28597d4d79ecf70a591690840fc6c7568e",
+    "sql": "SELECT count(*) FROM generated.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/generated-update.json": {
+    "control": false,
+    "design": "generated",
+    "params": [
+      470789
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "452e4129c857757a7abfb08045d92e55a3c40a3188bad396dfd6dcb503845cb5",
+    "sql": "UPDATE generated.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "update"
+  },
+  "plans/gin-broad-control.json": {
+    "control": true,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "e8abbb664326dab70e357bb7c1b981fca57753d4201761eeae0d44876b184ae9",
+    "sql": "SELECT count(*) FROM gin.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/gin-broad-p2.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"sports\"}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "ac2dea36603a634fd2f41dc144fef5faf70187f6a2a559f5c18a23f3087e29c8",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "broad"
+  },
+  "plans/gin-broad-p3.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"electronics\"}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "fc01c4b936487870d2b4d0e0caf19009b86e219d741e9c31d96f107e6d62ab68",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "broad"
+  },
+  "plans/gin-broad-p4.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"home\"}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5e78869e367b040b7353c0281d0a4007375f584f64ec37d2722c36af3a623eec",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "broad"
+  },
+  "plans/gin-broad.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a0d2401a20c96aac5b20e701ffebb7153e364da6dae0de7796ca22bdfcbd9018",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "broad"
+  },
+  "plans/gin-insert.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      1000001
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "11bbbda49dfbe942d64f7743d3d8e39b0bc28c979a66496a010bfc43ae86bd94",
+    "sql": "INSERT INTO gin.products SELECT id, doc FROM public.source WHERE id=%s::bigint RETURNING id",
+    "workload": "insert"
+  },
+  "plans/gin-large_update.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      267584
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "2f25a6b3afc72e325ab0fb375624155e9b3767f3216d4970fe9834acf471b69f",
+    "sql": "UPDATE gin.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "large_update"
+  },
+  "plans/gin-nested-control.json": {
+    "control": true,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a602566a01be88903c590b4679d78e85953cddc6b6b2e844791f581c16aec04a",
+    "sql": "SELECT count(*) FROM gin.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/gin-nested-p2.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"sports\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "d8d0554df4442361ac1ea9606e685b350e470aa832258823699549ac4e7743f8",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/gin-nested-p3.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "e5453d9f50046c1489fb4bd27f64b903af65e53afe6443d31ce06d2193e32ca3",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/gin-nested-p4.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"home\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "0884e8aad942a23dcac9f652973d2a39826b54c25f9c30e7337f3579c9c8532b",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/gin-nested-p5.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "e9e27bb65032e364141105a305752458453a96e5924c476e54fd3190ae61cbec",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/gin-nested.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "c48ab711a382c55bc2be83c8862c92f7048d7aa3d2d074052a2dc8c87320922a",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/gin-point.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      161902
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "c1c697b49ab6b17aeea7d43b598dbbfcaddeffa092a0048b7106567087a9343c",
+    "sql": "SELECT id, doc::text FROM gin.canonical WHERE id = %s::bigint",
+    "workload": "point"
+  },
+  "plans/gin-range-p2.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      5000,
+      5100
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6050908dbe0f3ae72d44994359b0e1198d7da0de6a1d4d261998aa78998631e1",
+    "sql": "SELECT count(*) FROM gin.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/gin-range-p3.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      9300,
+      9400
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6be60ea20d544d5723e61dcab41275a738267a6c65960bda4cab1e8e71c8350e",
+    "sql": "SELECT count(*) FROM gin.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/gin-range-p4.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      8100,
+      8200
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "31b67f52aacdc5ef8ef3ba2e68fe3e0bc49cc929fde070cce2f3909c04a59d21",
+    "sql": "SELECT count(*) FROM gin.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/gin-range-p5.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      7500,
+      7600
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "75c3040efdc68bf34f3011f189ac0d5a181d52ac2f2b2d7d78ba0d27b730f347",
+    "sql": "SELECT count(*) FROM gin.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/gin-range.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      6700,
+      6800
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "29b1880956670119af1b245dfecb38c67a8e760d9ec508b9ed21e536d85c2ab9",
+    "sql": "SELECT count(*) FROM gin.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/gin-selective-control.json": {
+    "control": true,
+    "design": "gin",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "001e4fa848f5cf0c6ad2378a58f6f6eb0fa3f5c36966e0d447f816c9cf7edaaa",
+    "sql": "SELECT count(*) FROM gin.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/gin-selective-p2.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"brand\": 4067}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "2eaee3ed3171af6e37bd69d8361bdb1acd88e3f92c5e288488a95f6ba0d60c49",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/gin-selective-p3.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"brand\": 1975}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "42ab614bb4f5756beeec80aeea408626e1fe0e78bc960ecd06f27cc2881144bc",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/gin-selective-p4.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"brand\": 864}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "aeea55d0f336ebf7d1f767f63d7adbd5f834daf9069597c334a7222958bf884c",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/gin-selective-p5.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"brand\": 1428}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5d36afbb86ea2bf107b4c06a27bd9a1694152b0b36720e4922e29a6f25e1c268",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/gin-selective.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "54f80ff934856d10e5f97677a78613585ff794e1498c426638d7f86d98b0b8bf",
+    "sql": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/gin-update.json": {
+    "control": false,
+    "design": "gin",
+    "params": [
+      470789
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "f351d4bd1850ee4406d5f4ed1268ef898150ed7a8628eb874f21bbec74205e1c",
+    "sql": "UPDATE gin.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "update"
+  },
+  "plans/hot-broad-p2.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"category\": \"sports\"}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "caadd896db312c7eb465b2624eb68fd40fa66a32df5f5f134b9ac3890e92b748",
+    "sql": "SELECT count(*) FROM hot.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/hot-broad-p3.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"category\": \"electronics\"}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "ac1d3753e35338ede01ee65ed1e1643222cea62b82374a25d9f1e3302c50ecaa",
+    "sql": "SELECT count(*) FROM hot.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/hot-broad-p4.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"category\": \"home\"}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3391475d7ccc58d926611c37df877187239a7f77c9bfaf3fe6f0b31839652fc0",
+    "sql": "SELECT count(*) FROM hot.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/hot-broad.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "7a3902d140cbd5c6269667da7cb8b3f90da866f9208099bf3cabcec4f223f963",
+    "sql": "SELECT count(*) FROM hot.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/hot-insert.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      1000001
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5f5407118d86640fd2dff153f44518d605d62143cf722c0329f1e9697bb3a7c0",
+    "sql": "INSERT INTO hot.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',\n    (doc->>'price')::integer, (doc->>'stock')::integer, (doc->'attrs')-'reviews', (doc#>>'{attrs,reviews}')::integer FROM public.source WHERE id=%s::bigint RETURNING id",
+    "workload": "insert"
+  },
+  "plans/hot-large_update.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      267584
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "68bacc28cec2b764ffde0ea13595895b6a84ea0f2744ef9b017862604aff8ef6",
+    "sql": "UPDATE hot.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id",
+    "workload": "large_update"
+  },
+  "plans/hot-nested-p2.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"category\": \"sports\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "4a8dfd80235a122e34eaf9d7787db668ae67c41325c623eb06a2695dafd1dc6c",
+    "sql": "SELECT count(*) FROM hot.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hot-nested-p3.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "9b8fe2c3a09181f3096145463dfe83e5b7e078dae0f517a6371572afc3b2feb7",
+    "sql": "SELECT count(*) FROM hot.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hot-nested-p4.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"category\": \"home\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "38183e458e6c20cf36f123b365781736993e65d417bba74ee750cf51491f0fe5",
+    "sql": "SELECT count(*) FROM hot.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hot-nested-p5.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "86b1f7f41cf6a485cb518d45489e5cc037f0f4fa976ef7717a3106a60bc8963d",
+    "sql": "SELECT count(*) FROM hot.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hot-nested.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "7ee98dcf9e239328b7381db0b731134f6f65a04ac7e5951eeaa3e0e0ae9cf65c",
+    "sql": "SELECT count(*) FROM hot.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hot-point.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      161902
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5ad81a56b7c9188adc446ff0f48022b5960df3293ae01ddce3a1baa938deefc8",
+    "sql": "SELECT id, doc::text FROM hot.canonical WHERE id = %s::bigint",
+    "workload": "point"
+  },
+  "plans/hot-range-p2.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      5000,
+      5100
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "ecd96ca94efe1faabd0013b8f3b986705eb9e2cfaeae3314a3e1865ff435790a",
+    "sql": "SELECT count(*) FROM hot.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hot-range-p3.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      9300,
+      9400
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "14c99e8f14974582257c82264c5c7829a255a5d313fed73ca3035eb80d807642",
+    "sql": "SELECT count(*) FROM hot.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hot-range-p4.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      8100,
+      8200
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6aa1b3ed0fbad6b1e05c374e2346621a08d8219d4459aa09748841d59c03a5f0",
+    "sql": "SELECT count(*) FROM hot.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hot-range-p5.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      7500,
+      7600
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "8d73a0a57fc3d05e0c2b95b6f2bc6805c5d258113732d227c0d232782058d16f",
+    "sql": "SELECT count(*) FROM hot.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hot-range.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      6700,
+      6800
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "4a63185346e6ab6e6dca750bf0847ba996554e57db8708c026ee1a7bff7d82a6",
+    "sql": "SELECT count(*) FROM hot.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hot-selective-p2.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"brand\": 4067}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "482844d57a3cfacad97182b3dadf4707d168b291189883f961fa27c0f90c209a",
+    "sql": "SELECT count(*) FROM hot.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hot-selective-p3.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"brand\": 1975}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "64a28c96c65c8a0e10af4a8a34c15bc97544c546fa4da2905610c68f004a6b70",
+    "sql": "SELECT count(*) FROM hot.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hot-selective-p4.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"brand\": 864}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "2049ff0a02f7465b0194ab5421147951add1089cebba43bad4df99b86fa2164f",
+    "sql": "SELECT count(*) FROM hot.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hot-selective-p5.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"brand\": 1428}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "211812f188155a7fe7bc189e36c89db61bcca35d2eb9c871749ccad7600704f7",
+    "sql": "SELECT count(*) FROM hot.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hot-selective.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a695783354435578f77ae82ee50d8843a43ff38e77a3524ac9324047ae5f080f",
+    "sql": "SELECT count(*) FROM hot.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hot-update.json": {
+    "control": false,
+    "design": "hot",
+    "params": [
+      470789
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "35d1838e878efd5f5743de41303856f350f047dabb5a1edbbbf3706e8bf95b97",
+    "sql": "UPDATE hot.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id",
+    "workload": "update"
+  },
+  "plans/hybrid-broad-p2.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"category\": \"sports\"}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3b9f41e321efe4d55d83b465cd5c48feb6e41bff88a9b126d6b65b9cb77d3b6f",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/hybrid-broad-p3.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"category\": \"electronics\"}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "88209c632896da3c72d1643762f03d923c479a5f778e480d9e7d0561be4e9800",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/hybrid-broad-p4.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"category\": \"home\"}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "23cf7118198955f1038d4d4cb9c4eab8ac93c883d30869d4378ce8791e8cd743",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/hybrid-broad.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "62d27f7f024a4f216e383793c750454f14b0ca551a193a7030d19671888f7fdc",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/hybrid-insert.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      1000001
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3f069679175b0a7392a2e7c2fd285ed74d5b07ce7fb67203ceb20691b3e5b3d6",
+    "sql": "INSERT INTO hybrid.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',\n    (doc->>'price')::integer, (doc->>'stock')::integer, doc->'attrs' FROM public.source WHERE id=%s::bigint RETURNING id",
+    "workload": "insert"
+  },
+  "plans/hybrid-large_update.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      267584
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3fc49be9209c5a77c7f4890958eb90d134fc23156061d1ed3d3ce7ab90706812",
+    "sql": "UPDATE hybrid.products SET attrs = jsonb_set(attrs, '{reviews}', to_jsonb((attrs#>>'{reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "large_update"
+  },
+  "plans/hybrid-nested-p2.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"category\": \"sports\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "75b5b33bc923602ea0e0118b87e59490db747e0cb152109623ec6b2d15f53495",
+    "sql": "SELECT count(*) FROM hybrid.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hybrid-nested-p3.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "2d4b84aa62524517efefb5d0439008f3f8fac031c6fe6be378cb3de8a1f10560",
+    "sql": "SELECT count(*) FROM hybrid.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hybrid-nested-p4.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"category\": \"home\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "93928a070c3ed973a88c3c7459d8b0cdc58a0a7a8c4ffd482e34a166ed87e496",
+    "sql": "SELECT count(*) FROM hybrid.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hybrid-nested-p5.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "4995bfaf3cc447994ddf98b00d58e4e9b25227f2741976f2e9d5ede27a0a675d",
+    "sql": "SELECT count(*) FROM hybrid.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hybrid-nested.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "28b35310174faaf11603ef4a7f89f15b63b62e7b0282f9b1a438b4171f948419",
+    "sql": "SELECT count(*) FROM hybrid.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/hybrid-point.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      161902
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "fe5f37514033f062ace5a4fcf0d6a93de1f6f60d4c92c6b87dbb9fc6f7389777",
+    "sql": "SELECT id, doc::text FROM hybrid.canonical WHERE id = %s::bigint",
+    "workload": "point"
+  },
+  "plans/hybrid-range-p2.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      5000,
+      5100
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "9a7d622e621555d96928fe856af32eb7a5e57a26107ddd26c495e5a0490edc09",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hybrid-range-p3.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      9300,
+      9400
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "449c5107099c0eed8aaec67f09a706b3bf66928ce4eab0e3695f5476357e3c7c",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hybrid-range-p4.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      8100,
+      8200
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "d9f111d9ad895123ee8b669e3a73a4430d1345d6e5a847774565213ea70aaf6d",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hybrid-range-p5.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      7500,
+      7600
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "d7626e803e6236312b67cf1eb4964c9afc9142ba1df4ec1b8f7a7b91d7b7cb48",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hybrid-range.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      6700,
+      6800
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a3045de73de16b8df3e82c4449d3f79041d394d9a82ab1e202a5a5a0f2b45361",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/hybrid-selective-p2.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"brand\": 4067}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "f390159b6d6b875caf49f1815c6ee757abefafa48f782e0238780277671c52b6",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hybrid-selective-p3.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"brand\": 1975}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "404b3dc5aefa41f6e0d50664c013e3d6a109a2fac8a43df170d98e2b8146ed6e",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hybrid-selective-p4.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"brand\": 864}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "253ec5da136f5d107a7830fa356bc9c9e3cc641db457a0a483a55acfd745b62e",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hybrid-selective-p5.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"brand\": 1428}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5c1a5a79666d10c0051957d6afe14da4386ed66664c83153790bca92ca1ddce6",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hybrid-selective.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3a71262af2c32bd2eb20cf836e3354e5c93987f1b0765f1cf66df705ebd27218",
+    "sql": "SELECT count(*) FROM hybrid.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/hybrid-update.json": {
+    "control": false,
+    "design": "hybrid",
+    "params": [
+      470789
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "72743139fb0753c06f28647e795f4b051c553a7bf1a50760039cbf2300d5f2ca",
+    "sql": "UPDATE hybrid.products SET attrs = jsonb_set(attrs, '{reviews}', to_jsonb((attrs#>>'{reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "update"
+  },
+  "plans/plain-broad-control.json": {
+    "control": true,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "1888fb54458224e561654227fc4e8ba5b47f57ca09b8b6f911a831528dddc0c1",
+    "sql": "SELECT count(*) FROM plain.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/plain-broad-p2.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"sports\"}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "aa205648edcbdd3722f7e4ce3af2728708261b43bd0fdd924fe83c08fea95b7c",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "broad"
+  },
+  "plans/plain-broad-p3.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"electronics\"}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "32f179128bc0cf7053ec7d038ea636c9a5305bb0a8c20f0a93abde6b3de8744f",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "broad"
+  },
+  "plans/plain-broad-p4.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"home\"}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "4dc9b2b9edf03668973f3ebf902064ca438e1008686e3342d0e54f1847e85652",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "broad"
+  },
+  "plans/plain-broad.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "450c3cd8bf93bf29334e6f28835e17c6a2806517688484a09b4ac31abb79a382",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "broad"
+  },
+  "plans/plain-insert.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      1000001
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "c6a6fb683a19c62835aca722c845c77aee7ffb32d21691be09dc4ba459112caa",
+    "sql": "INSERT INTO plain.products SELECT id, doc FROM public.source WHERE id=%s::bigint RETURNING id",
+    "workload": "insert"
+  },
+  "plans/plain-large_update.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      267584
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "afe1f65cbc795d69a1b1fbc31f5a0cccbec33af7c8b22deb340c2161d76ee564",
+    "sql": "UPDATE plain.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "large_update"
+  },
+  "plans/plain-nested-control.json": {
+    "control": true,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "bedabe5f3db9df320606bbaba1c1a3ec4f3ace29e567c074f490fd061262cf48",
+    "sql": "SELECT count(*) FROM plain.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/plain-nested-p2.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"sports\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "895297d271f6ef6e410ef7cb640e51545cb2d6010486d3d49caf8ddab21b55d3",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/plain-nested-p3.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "b17da34c5787c2cb604ba1337d1c67ddcc9f3977f73e31c8086cd08744d06186",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/plain-nested-p4.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"home\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "43e2063d3ab1fa6c31a32baa083d659dac838b4b94a19c565299287d29d331e3",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/plain-nested-p5.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "b41dd5dd118c0c3bcd43e63d92fb749b1d53fb3f2e5e81cfb6e4afd6a2a69cc7",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/plain-nested.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "ae4eacbfde49ff3dffb119348b362423eb6093dd5bcaafa5ea001c166db01021",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "nested"
+  },
+  "plans/plain-point.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      161902
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6258df52f59df33c242671b65675440892cf5e9a2e380ae05ebaaab9553d26fc",
+    "sql": "SELECT id, doc::text FROM plain.canonical WHERE id = %s::bigint",
+    "workload": "point"
+  },
+  "plans/plain-range-p2.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      5000,
+      5100
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "1b389c9b9dc1a14cc8cfbe57d02991befa60dc767839b243050748c91f597d47",
+    "sql": "SELECT count(*) FROM plain.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/plain-range-p3.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      9300,
+      9400
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "ccc8dc25edcdb15fa3b44dbb868a11870aa80cac90324ee707f8c2260409b2f9",
+    "sql": "SELECT count(*) FROM plain.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/plain-range-p4.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      8100,
+      8200
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "53d311312c535bd9ff58661082dc0429157dacd73307e67dd576074603d57a6b",
+    "sql": "SELECT count(*) FROM plain.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/plain-range-p5.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      7500,
+      7600
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3ea92178b54119df3491a095e6b4051fee27b8ea3c735ff7f51138c9bd464f2d",
+    "sql": "SELECT count(*) FROM plain.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/plain-range.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      6700,
+      6800
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "0c24decd70520b181d9a9799295e8733eba0d9677ba61053c745cea92c9d44db",
+    "sql": "SELECT count(*) FROM plain.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "workload": "range"
+  },
+  "plans/plain-selective-control.json": {
+    "control": true,
+    "design": "plain",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "652b1809c7bfa720e0f4e024b970455dd45c307bb771f651061ab8ab971f50fe",
+    "sql": "SELECT count(*) FROM plain.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/plain-selective-p2.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"brand\": 4067}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "e6c6ef9ab82bdbfb8748d2c4cd1da5c6448093756ea0288f19a36bd09557df15",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/plain-selective-p3.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"brand\": 1975}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "1b1049aa99b004440ffeb77f8e3ec2627ca6c75785e5109b0b7783f3077014ca",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/plain-selective-p4.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"brand\": 864}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "82c362dc856018b3183afd700684f3691e79fc04f27d6cb14d14eb54d70aac70",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/plain-selective-p5.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"brand\": 1428}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "1769fa69f0430b42766f743ee8803effe948a36a45f0fcbe1b34df602c3c4ada",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/plain-selective.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "25d379173562e7190fe68150e4a9d49b06a2daa1ba1ebe38c34c32c3b68c5578",
+    "sql": "SELECT count(*) FROM plain.products WHERE doc @> %s::jsonb",
+    "workload": "selective"
+  },
+  "plans/plain-update.json": {
+    "control": false,
+    "design": "plain",
+    "params": [
+      470789
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "71db12dca8d1f6da0a3994c8eea6684bf6e1a0b0ae77300ed46f7c0228fc367d",
+    "sql": "UPDATE plain.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "workload": "update"
+  },
+  "plans/rel-broad-p2.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"category\": \"sports\"}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "727202afe3365bd0fd404366d7dada33819e0d03b8530a743723276561631a72",
+    "sql": "SELECT count(*) FROM rel.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/rel-broad-p3.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"category\": \"electronics\"}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "f42cb3729b71968d173ebb42031c70d1ea5ccf64695b95661a60832c0567b968",
+    "sql": "SELECT count(*) FROM rel.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/rel-broad-p4.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"category\": \"home\"}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5507550bd5f78e6ebbdec72d1045324f20bf9743dddc54c0a00ffdd203456c16",
+    "sql": "SELECT count(*) FROM rel.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/rel-broad.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"category\": \"apparel\"}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "a57059bddf15288579b4617409d8e13d70a244548b43b285cadaa6de1b5ab36c",
+    "sql": "SELECT count(*) FROM rel.products WHERE category = (%s::jsonb->>'category')",
+    "workload": "broad"
+  },
+  "plans/rel-insert.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      1000001
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "b41baf1b50e95bb2414d9bd1a902b6db7a0500e47165b5d7ebf943f9eed8e2e0",
+    "sql": "WITH payload AS MATERIALIZED (SELECT * FROM public.source WHERE id=%s::bigint),\nadd_apparel AS (INSERT INTO rel.apparel SELECT id, (doc#>>'{attrs,size}')::text, (doc#>>'{attrs,fabric}')::text FROM payload\n    WHERE doc->>'category' = 'apparel'),\nadd_electronics AS (INSERT INTO rel.electronics SELECT id, (doc#>>'{attrs,watts}')::integer, (doc#>>'{attrs,connector}')::text FROM payload\n    WHERE doc->>'category' = 'electronics'),\nadd_home AS (INSERT INTO rel.home SELECT id, (doc#>>'{attrs,width_mm}')::integer, (doc#>>'{attrs,finish}')::text FROM payload\n    WHERE doc->>'category' = 'home'),\nadd_sports AS (INSERT INTO rel.sports SELECT id, (doc#>>'{attrs,weight_g}')::integer, (doc#>>'{attrs,activity}')::text FROM payload\n    WHERE doc->>'category' = 'sports')\nINSERT INTO rel.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',\n    (doc->>'price')::integer, (doc->>'stock')::integer,\n    (doc#>>'{attrs,warranty,months}')::integer, (doc#>>'{attrs,reviews}')::integer,\n    doc#>>'{attrs,note}', jsonb_exists(doc->'attrs','note'), doc#>>'{attrs,description}' FROM payload RETURNING id",
+    "workload": "insert"
+  },
+  "plans/rel-large_update.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      267584
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6d754d52613cfa55c76a2d52d74d279a5acb7d8f05ab42cbd6147b3c36ecde0d",
+    "sql": "UPDATE rel.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id",
+    "workload": "large_update"
+  },
+  "plans/rel-nested-p2.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"category\": \"sports\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "de1f6d34538330332f31c4751dcfdb6066807624c4900dded1bc63bb0eb3c22e",
+    "sql": "SELECT count(*) FROM rel.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/rel-nested-p3.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "6559d966d562213158fd8b665bf864481397d1c0140384c6d1714391aa7d6230",
+    "sql": "SELECT count(*) FROM rel.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/rel-nested-p4.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"category\": \"home\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "e05cce79eaa934ebec551db66e44aa737a06f75f9bff2c5dbfe52f6f6ab38448",
+    "sql": "SELECT count(*) FROM rel.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/rel-nested-p5.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"category\": \"electronics\", \"attrs\": {\"warranty\": {\"months\": 48}}}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "5475611a5a9af26d4b92141d9e5344277a16319904d87549e2cabc78e9b99e3f",
+    "sql": "SELECT count(*) FROM rel.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/rel-nested.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"category\": \"apparel\", \"attrs\": {\"warranty\": {\"months\": 60}}}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "87be5ce677760f74b3f681d19014286688b56b6e6587451bcb12b7ba5ed3dcdc",
+    "sql": "SELECT count(*) FROM rel.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "workload": "nested"
+  },
+  "plans/rel-point.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      161902
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "d15eb85ddc6d885774b2068d449418ce405716f03a9e7d20f8887031e639053c",
+    "sql": "SELECT id, doc::text FROM rel.canonical WHERE id = %s::bigint",
+    "workload": "point"
+  },
+  "plans/rel-range-p2.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      5000,
+      5100
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "3953d9acae7ae393e75673de4507217aae1511ca130f4c21b09f355e41533f6c",
+    "sql": "SELECT count(*) FROM rel.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/rel-range-p3.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      9300,
+      9400
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "acb1732a15459d3c4d4d3ac2da25119553201b6a3b82e8235176dbccf45c4f99",
+    "sql": "SELECT count(*) FROM rel.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/rel-range-p4.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      8100,
+      8200
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "b56520585ce26df6aa25e7016fc0ecaa28594816b17a0a0b8e59cd2e4a33728f",
+    "sql": "SELECT count(*) FROM rel.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/rel-range-p5.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      7500,
+      7600
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "1604fc90a28ef305870d6fd9abeea6c66849cd213404ef7f423a6ecd6bebe39d",
+    "sql": "SELECT count(*) FROM rel.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/rel-range.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      6700,
+      6800
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "dddf98a28300f7f507399b1bcbb9bddb801550391e003a7bd737a701a6c08bfd",
+    "sql": "SELECT count(*) FROM rel.products WHERE price >= %s::integer AND price < %s::integer",
+    "workload": "range"
+  },
+  "plans/rel-selective-p2.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"brand\": 4067}"
+    ],
+    "probe": 2,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "654200b1eb95b238cbb5fda6e2d8466e44dbb9087df1e27dc35ea2d9afab76f9",
+    "sql": "SELECT count(*) FROM rel.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/rel-selective-p3.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"brand\": 1975}"
+    ],
+    "probe": 3,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "1c1b1fa12d609ab39f3b0d4ffb09285bd013ef9befb5f08195308763c852377a",
+    "sql": "SELECT count(*) FROM rel.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/rel-selective-p4.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"brand\": 864}"
+    ],
+    "probe": 4,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "74ef43de1697e787035ebb5797e303d49cf6ea76d12b69931bcc442028d9668c",
+    "sql": "SELECT count(*) FROM rel.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/rel-selective-p5.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"brand\": 1428}"
+    ],
+    "probe": 5,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "0954e207036d9349aac7b52f9f71e5603f8948884e402aaeedf10c6bfb5316da",
+    "sql": "SELECT count(*) FROM rel.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/rel-selective.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      "{\"brand\": 3620}"
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "4f660d5e46ae662b373fbd948dd7611edc869ef5f6daef3304dae61309644e22",
+    "sql": "SELECT count(*) FROM rel.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "workload": "selective"
+  },
+  "plans/rel-update.json": {
+    "control": false,
+    "design": "rel",
+    "params": [
+      470789
+    ],
+    "probe": 1,
+    "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+    "sha256": "ff5c785e5292ca767ca9b4055592565f119a1cf726f1af02149672d02cb30e1f",
+    "sql": "UPDATE rel.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id",
+    "workload": "update"
+  }
+}

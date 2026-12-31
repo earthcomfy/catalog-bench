@@ -1,24 +1,58 @@
-# Measurement protocol · `equal-lag-v2`
+# Catalog measurement protocol
 
-The measurement plan was set before collection. Measure one PostgreSQL client performing
-[eight operations](#workloads-and-parameters) on [five layouts](#catalog-and-schemas) of identical
-products. Report latency, variation and physical size separately. The workload covers a freshly
-vacuumed catalog and short write bursts.
+The primary comparison measures client latency for eight ways to store and serve the same synthetic
+products. The unit of replication is a fresh database build. Calls inside a block share a session,
+parameters and cache history.
+
+## Collection plan
+
+Use protocol `catalog-crossover-v3`. Run three full builds serially on one machine with no other
+deliberate benchmark load. Use both catalog and trace seed 48371 for the first two. Use catalog seed
+92717 and trace seed 82717 for the third. The third is a joint sensitivity check on data, requests
+and schedule. It cannot isolate the effect of one seed. Keep it separate from the matched repeat.
+Use a fixed budget of eight trials per build to balance design transitions. Smoke runs check
+execution and estimate cost only.
+
+Record an ID, start time, inputs, package versions and hashes of the protocol and collection files
+before initialization. Reject changes during collection. Use fresh output directories. Retain the
+status of each attempt, including failures. Stop on error without retrying individual requests.
+Restart an unsuccessful build from scratch. If the measurement procedure changes, start a new
+series. Hash all raw artifacts and the summary before rendering. These local integrity checks detect
+accidental changes. They cannot authenticate the machine, establish an external timestamp or rule
+out omitted attempts.
+
+## Primary comparisons
+
+Compare full-document latency for plain JSONB against each typed layout, and brand counts for plain
+against GIN and expression against generated. Compare review increments in the two hybrid layouts.
+Report both the size and direction of differences in each build. Treat a gap as practically
+interesting here only when it exceeds both 5% of the faster median and 1 µs in both matched builds
+with the same direction. Inspect the eight paired trial medians and sensitivity build before
+generalizing. This reporting threshold is a convention, with no business cost model or significance
+test. All other contrasts are exploratory.
+
+Compute medians by sorting integer nanoseconds and adding the two central values, using the center
+twice for odd sizes. Divide by 2,000 for microseconds. Equal sums tie. Keep every observation,
+including the first after warmup and the long insert. Pool within one design, workload and build
+only. Show min and max of trial medians as a descriptive range. For at least 100 calls, use the
+nearest rank at or above 95% for p95. Totals exclude inter-call gaps. Ratios divide unrounded
+medians. Repeat change is 100 × (repeat / primary − 1). Ranks alone obscure small gaps and repeated
+calls are correlated. Two matched builds do not estimate uncertainty across machines.
 
 ## Environment
 
-- Use seed 48371, 1,000,000 baseline products and 128 reserved payloads. Smoke uses 10,000 products,
-  two trials and shorter traces to exercise the code.
+- Use 1,000,000 baseline products and 128 reserved payloads. Smoke uses 10,000 products, two trials
+  and shorter traces to exercise the code.
 - Pin PostgreSQL 17.12 and Psycopg 3.2.9. Initialize a fresh UTF-8 cluster with C locale. Disable
   TCP and use local trust on a private Unix socket inside a mode-0700 directory.
 - Use logged tables with `fsync`, full-page writes and synchronous commit enabled. Hardware behavior
   on power loss is untested.
-- Use one session, one outstanding operation, read committed isolation and custom plans. Disable
-  prepared statements, parallel queries, parallel index builds and JIT.
+- For core timings use one session, one outstanding operation, read committed isolation and custom
+  plans. Disable prepared statements, parallel queries, parallel index builds and JIT.
 - Set shared buffers to 384 MiB, `work_mem` to 64 MiB, `maintenance_work_mem` to 256 MiB, maximum
-  WAL size to 4 GiB and checkpoint timeout to 60 minutes. Disable autovacuum only in the disposable
-  cluster. Run `VACUUM ANALYZE` on each loaded, indexed table with statistics target 200. Sampled
-  statistics can vary between builds.
+  WAL size to 4 GiB and checkpoint timeout to 60 minutes. Disable autovacuum in the core cluster.
+  Run `VACUUM ANALYZE` on each loaded, indexed table with statistics target 200. Sampled statistics
+  can vary between builds.
 - Record [settings](results/primary/settings.json), platform, free disk and load. On macOS sample
   CPU idle and swap before setup, before reads, between phases and after writes. Block-level load
   averages include the benchmark. Leave unrelated processes running. There is no cache purge,
@@ -37,117 +71,11 @@ vacuumed catalog and short write bursts.
    including null versus missing, and check both counts and ordered matching IDs for every filter.
    Reject failed or partial runs.
 
-## Trial order and warmup
-
-Checkpoint after validation. Run all reads before writes. For each phase, rotate workload order
-cyclically across five trials. Rotate design order with a workload-specific offset. Every design
-occupies each position once per workload. Predecessor pairs can still differ.
-
-In each filter block, warm every distinct probe once, then time each once in the same order. For _k_
-probes, exactly _k_ − 1 other queries intervene between a probe’s warmup and measurement. This fixes
-the gap in operations. Elapsed time, working-set overlap and cache residency can differ.
-
-Each digit below is a one-based trace ID. All five designs use the same [permutations](schedule.py),
-selected before timing.
-
-| Filter                                 | Trial 1 | Trial 2 | Trial 3 | Trial 4 | Trial 5 |
-| -------------------------------------- | ------- | ------- | ------- | ------- | ------- |
-| Brand, category + warranty term, price | 12345   | 45231   | 31524   | 24153   | 53412   |
-| Category                               | 1243    | 3421    | 4132    | 2314    | 4312    |
-| Smoke, all filters                     | 12      | 21      | —       | —       | —       |
-
-Each five-probe filter covers every position once per probe, varies predecessor pairs and avoids
-tracking any design’s position exactly. Each category has equal weight and covers all four positions
-in the first four trials. Trial five adds one exposure per category.
-
-For points, warm the same 100 IDs in trace order, then fetch the complete JSON responses in that
-order each trial. The three document designs return stored JSONB, hybrid assembles the outer object
-and relational uses four subtype joins. Smoke uses 10 IDs. There is no cold-read comparison.
-
-## Write trials
-
-Stop the baseline cleanly after reads. Warm all writes once on a discarded physical clone. For each
-write workload in each trial, copy the same stopped baseline again, using copy-on-write where
-supported. The five schemas share that clone, WAL and OS cache.
-
-Before each design block, read the 100 target records or staged inputs by key. Execute 100 distinct
-single-statement transactions per design. After all designs finish, check every written document
-against the independently transformed source, count subtype rows after inserts and discard the
-clone. Fresh shared buffers, secondary indexes and first writes after checkpoint can affect startup
-cost. GIN pending-list cleanup and other maintenance can occur later.
-
-## Clock and records
-
-Use `perf_counter_ns` around `execute` and `fetchall` over the local socket with autocommit. Client
-wall time includes adaptation, planning, execution, transfer, decoding and write commits. Exclude
-connections, warmup, parameter selection, validation and logging. Disable Python cyclic garbage
-collection during each measured block. Reporting microseconds does not imply microsecond accuracy.
-
-Check returned IDs or counts outside timing. Log discarded writes, block lookups and executed warmup
-and timed IDs in [order.json](results/primary/order.json). Record both sequence and probe ID in each
-[sample](results/primary/samples.csv). Check both against the schedule and bind each count to its
-original probe.
-
-After timing, collect `EXPLAIN (ANALYZE, BUFFERS, WAL, FORMAT JSON)` on a separate clone for probe 1
-of every workload and design, plus the operator controls. Plans execute writes in workload order.
-These examples cannot establish the distribution of timed plans. Exclude plan times from latency
-summaries.
-
-## Reporting and replication
-
-Run two fresh builds serially without application traffic on the cluster, concurrent benchmarks,
-other development work or interactive testing during timing. Keep all observations, including busy
-periods. Never retry selectively, replace noisy trials or choose the faster run.
-
-For each design and workload report the sample count, pooled median, range of trial medians and
-nearest-rank p95 only for _n_ ≥ 100. A full run has 20 observations per design for category, 25 for
-each other filter and 500 for points and each write workload. Totals are 10,475 per full run and 480
-per smoke run. Compare runs using separate medians and percentage changes relative to the first.
-Reused probes are correlated, so interpret close rankings cautiously.
-
-Plain JSONB and GIN share document shape and predicates. Plain JSONB and expression indexes share
-the numeric range query. For the other three filters, expression indexes change both index and
-operator. Inspect [alternate operators](results/primary/controls.json) as diagnostics only. Matched
-B-tree keys across relational, hybrid and expression layouts still leave differences in row width,
-validation, index-only scans and response construction.
-
-These measurements cover full JSON responses and staged JSON inserts. They cannot predict partial
-projections, shop-wide joins, sustained throughput, contention, replication, other devices or
-production latency.
-
-## Recorded runs
-
-The primary run and repeat used fresh clusters on the same Apple M4 with 10 logical CPUs, 16 GiB RAM
-and an APFS data volume. Both shared the OS cache. Pre-timing CPU idle was 68.58% and 50.34%, with
-about 11–12 GiB of swap occupied. One-minute load averages at block boundaries ranged from 3.88 to
-5.53 and 5.37 to 9.63. These readings cannot isolate the effects of other applications, memory
-pressure or filesystem behavior. See the [primary manifest](results/primary/manifest.json) and
-[repeat manifest](results/repeat/manifest.json).
-
-Both runs on December 30, 2026 UTC passed the catalog, membership, missing/null and post-write
-checks. Setup SQL, queries, controls, [traces](results/primary/traces.json),
-[order logs](results/primary/order.json), correctness records and storage totals matched byte for
-byte. Each run retained 10,475 observations, 40 representative plans and nine operator controls.
-
-The report ranks the five pooled medians for each query in ascending order, before rounding. A
-complete reversal requires strict opposite orderings with no ties. For the descriptive trial
-comparison, match the two queries by trial number within each run and repeat the ranking on trial
-medians. These pairs do not represent independent experiments.
-
-## Catalog and schemas
-
-[model.py](model.py) generates the [setup SQL](results/primary/setup.sql) for five schemas. Each
-exposes a `canonical(id, doc)` view of the same products. All tables are logged. The shared staging
-table `public.source(id, doc)` holds the reference catalog and 128 reserved insert payloads. Storage
-totals exclude this table. [Timed inserts](#workloads-and-parameters) include reading its prebuilt
-JSONB and extracting any typed fields.
-
-### Synthetic products
+## Synthetic products
 
 Product IDs are consecutive positive `bigint` values starting at 1. The 16 bytes of MD5 over the
-ASCII string `seed:id` supply deterministic draws independent of scan order. The seed is 48371. The
-table gives generation rules. The [manifest](results/primary/manifest.json) records the observed
-distribution.
+ASCII string `seed:id` supply deterministic draws independent of scan order. The table gives
+generation rules. The [manifest](results/primary/manifest.json) records the observed distribution.
 
 | Field          | Rule                                                                                                                                                                               |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -171,52 +99,34 @@ The catalog models skewed brands and categories, category-dependent prices, spar
 tail of product sizes. It omits supplier-specific correlations, seasonal traffic, natural-language
 search and observed customer behavior.
 
-### Five layouts
+## Layouts
 
-- **Relational (`rel`)** stores common fields in one row and category fields in one of four typed
-  subtype tables. Each subtype has a primary key and a foreign key to the product. A presence flag
-  distinguishes a missing note from a null note. The view joins all four tables and builds JSONB. A
-  single insert statement uses data-modifying CTEs to route each product to one subtype.
-- **Plain JSONB (`plain`), JSONB + GIN (`gin`) and JSONB + B-trees (`expr`)** store identical
-  documents and primary keys. Only the secondary indexes differ.
-- **Hybrid (`hybrid`)** stores category, brand, title, price and stock in typed columns. The `attrs`
-  object holds reviews, warranty, description, any note and the subtype fields. The view rebuilds
-  the outer object.
+All layouts have a bigint product primary key. Compare [generated DDL](results/primary/setup.sql)
+with the actual [index inventory](results/primary/indexes.csv). Index main-fork sizes exclude
+auxiliary forks. The per-step build clock includes client overhead in fixed load order with warm
+staging data.
 
-All five require a positive `bigint` key, one of four categories, strings for title and description,
-and nonnegative 32-bit integers for price, brand, stock, reviews and warranty months. Notes allow
-text, null or omission. Strict JSONPath checks enforce required JSON values and numeric types.
+| Code      | Representation and secondary indexes                                                                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| rel       | Typed products with four subtype tables keyed by product ID. Rebuild the document with four left joins. B-trees on brand, price, category and (category, warranty months). |
+| flat      | One typed row with the same four indexes. Each subtype column must be present in its category and absent elsewhere. Rebuild the response without joins.                    |
+| plain     | One complete JSONB document, primary key only.                                                                                                                             |
+| gin       | Same document with a whole-document GIN index using `jsonb_path_ops`.                                                                                                      |
+| expr      | Same document with four B-trees on expressions matching the typed search keys.                                                                                             |
+| generated | Same document with a stored generated integer brand, queried and indexed directly. Keep the three other expression indexes.                                                |
+| hybrid    | Typed category, brand, title, price and stock, with remaining attributes in JSONB. Four B-trees, including an expression for warranty months.                              |
+| hot       | As hybrid with reviews moved from attributes into an integer column. Reinsert the count in the response.                                                                   |
 
-The generator emits integer spellings. Outside that contract, an integral JSON number with a decimal
-point can fail an integer text cast. Relational subtype fields are mandatory on each subtype row,
-but foreign keys alone cannot ensure exactly one correct subtype. The load and insert statements
-choose it. JSON permits flexible subtype keys. The [validation checks](#baseline-checks) compare
-every baseline record and each write target with the source.
-
-### Indexes beyond the product primary key
-
-| Design   | Indexes                                                                                                           |
-| -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `rel`    | Four subtype primary keys and B-trees on brand, price, category and (category, months)                            |
-| `plain`  | None                                                                                                              |
-| `gin`    | One whole-document GIN using `jsonb_path_ops`                                                                     |
-| `expr`   | Four B-trees on extracted brand, price, category and (category, nested months), casting numeric values to integer |
-| `hybrid` | B-trees on brand, price, category and (category, extracted integer months)                                        |
-
-A standalone category index can be smaller than the composite index with the same leading key. All
-three targeted designs have both [indexes](results/primary/indexes.csv). Heap visibility and
-opportunities for index-only scans still differ.
-
-GIN supports containment across paths beyond the selected B-tree keys. It provides no ordered
-numeric range index, and its pending list can defer maintenance beyond a short insert burst. New
-predicates may require new B-trees. Both update workloads change reviews inside JSONB in four
-layouts. Moving reviews to a hybrid column would change that comparison.
+Typed rows distinguish absent notes from null with a presence flag. Subtype foreign keys enforce
+product existence. The generator and verification supply stronger guarantees than the schema alone,
+including correct subtype membership. JSON checks cover required fields and selected types. The
+layouts do not enforce identical constraints on arbitrary future inputs.
 
 ## Workloads and parameters
 
 Each design replays the same [parameters](results/primary/traces.json) in each trial. The
 [schedule](#trial-order-and-warmup) varies filter order. Counts below are timed operations per
-design per trial. Five trials repeat the same requests, so the timings are correlated.
+design per trial. Eight trials repeat the same requests, so the timings are correlated.
 
 | Workload       | Count | Operation and selection rule                                                                                                                                                                                     |
 | -------------- | ----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -227,37 +137,91 @@ design per trial. Five trials repeat the same requests, so the timings are corre
 | `range`        |     5 | Count prices in `[low, low + 100)` cents. Sample distinct lower bounds from 5,000 through 10,000 cents in steps of 100.                                                                                          |
 | `insert`       |   100 | Fetch one staged JSONB record by ID, insert it and return the ID. Use the first 100 IDs after the baseline.                                                                                                      |
 | `update`       |   100 | Add one to a product’s review count and return its ID. Sample distinct IDs uniformly, excluding multiples of 64.                                                                                                 |
-| `large_update` |   100 | Apply the same increment to products with long descriptions. Sample 100 distinct IDs divisible by 64 from 15,625 eligible products and reuse those IDs across five trials.                                       |
+| `large_update` |   100 | Apply the same increment to products with long descriptions. Sample 100 distinct IDs divisible by 64 from 15,625 eligible products and reuse those IDs across eight trials.                                      |
 
 Smoke runs use two trials, 10 operations per point or write workload and two per filter. The
 large-product workload reuses 10 of 156 eligible IDs.
 
-### What the clock includes
+## Trial order and warmup
 
-**Point reads.** One local client receives a complete JSON document for each warmed ID. The three
-document designs return stored JSONB as text. Hybrid assembles the outer object. Relational joins
-four subtype tables and assembles the full response. Asking for a few typed fields would change the
-work.
+Complete all read trials first. Rotate a seeded workload permutation within each phase. For each
+workload independently, shuffle design labels and row order in an eight-row Williams design. Start
+from offsets 0, 1, −1, 2, −2, 3, −3, 4 and add each shift modulo eight. Every design occupies each
+position once and follows every other design once within a workload. Earlier cache history and
+transitions across workloads remain uncontrolled.
 
-**Counts.** Each query returns one number without pagination or limits. For brand, category and
-warranty filters, all designs receive one bound JSON parameter. Plain JSONB and GIN use containment
-(`@>`). The other designs extract constants from the parameter and compare scalar values.
-[Diagnostic queries](results/primary/controls.json) switch operators on the document designs outside
-timing. All five compare prices as integer cents.
+Generate a common probe order for all designs in a workload and trial. For point and write trials,
+rotate a seeded permutation by eight shuffled offsets spaced across the trace. For filters, shuffle
+each cycle of rotations and its shifts. Four categories complete two cycles. Five probes complete
+one cycle and three more shifts. Warm all probes in the same order used for timing. For reads repeat
+the actual request. For inserts warm the staged lookup. For updates warm the full product lookup. A
+warmup pass controls the number of intervening calls, without guaranteeing cache residency.
 
-**Writes.** Each statement commits separately. Insert timing includes the staging lookup, any
-conversion to typed fields and the relational subtype insert. Payload generation and upload happen
-outside timing. Updates change a scalar in the relational design. In all three full-document designs
-and the hybrid, the review count shares a JSONB value with the description. Indexes on that value
-can add work even without a dedicated reviews B-tree. GIN also covers reviews directly.
+Checkpoint the loaded baseline before read timing. Stop it after reads. Run all writes once on one
+discarded clone. This can warm filesystem caches. For each subsequent write workload and trial start
+a fresh copy of the stopped baseline. The eight layouts share that server and its WAL. Each
+statement commits individually. Staged inserts include conversion, subtype inserts and index
+maintenance. They exclude upload and generation. Verify all modified documents against independently
+transformed source values, distinguishing JSON types. Record WAL position differences and product
+table inserts, updates, HOT updates and new-page updates for each block. WAL includes any concurrent
+server work and full-page images. Product counters exclude subtype and TOAST tables.
 
-### Validation
+## Client clock and evidence
 
-Before timing, compare points against the baseline source by ID and complete JSON text,
-distinguishing missing notes from JSON nulls. For each filter, check the count and the entire list
-of matching IDs in ascending order. Only validation builds these lists.
+Collect Python garbage before warmup and disable cyclic collection through each timed block. Measure
+monotonic nanoseconds immediately around unprepared execute and complete fetch, including binding,
+planning, local transfer, driver conversion and commit where applicable. Exclude validation and file
+output. The first gap starts after warmup. Subsequent gaps start at the preceding return. Check
+returned counts and IDs and hash timed document text against the source after the block. Filter
+membership checks use ordered IDs outside timing. Brand, category and warranty pass a JSON
+parameter. Plain and GIN use containment, others scalar comparisons. Price uses integer cents
+everywhere.
 
-After each write batch, fetch all target records in ID order and require each key exactly once.
-Compare every field with the source after independently applying the intended change in Python. Hash
-the ordered records as UTF-8, each with its ID, a tab, canonical JSON text and a newline. This
-checks targeted products after the batch without rescanning the catalog after each commit.
+Each diagnostic family below runs on a separate clone after core timings. Collect verbose analyzed
+plans with buffers and WAL on each filter probe and the first probe for other workloads. Replay the
+opposite operator on plain, GIN and expression layouts for three facets. Roll back each plan
+transaction. Plan replays can alter caches and leave physical changes. They show possible execution
+paths outside the timed blocks. Bind plan filenames, SQL, parameters and hashes to the run. Verify
+settings, schedules, inventories, checks, plans and recomputed summaries before rendering. Matched
+comparisons require different IDs and sample streams with common inputs.
+
+## Diagnostic studies
+
+- **Pauses.** For point and brand on plain, GIN, relational with joins, hybrid and generated, rotate
+  three conditions six times. Collect garbage before warmup, move it between warmup and timing, or
+  collect before warmup and sleep 3 ms after it. Use two consecutive measured cycles of ten point
+  probes or the brand trace. Compare first-call gaps and later positions. Sleep duration and
+  scheduling can vary.
+- **Queries.** Shuffle within each phase. Check results, warm once, measure three cycles and replay
+  the first plan. Cross full lookups including category-directed subtype access with forced generic
+  prepared and unprepared custom plans. Project ID, title and price. Fetch up to 20 results by ID
+  for the first selected brand. Count that brand, brand 1 and absent brand 4097, including alternate
+  operators. Compare apparel warranties of 12 and 60 months. Time alternate operators for apparel
+  warranties and two category sizes. Compare 100 and 2,500 cent price windows starting at 5,000
+  cents. Test electronics USB-C before and after building connector indexes. Record build time and
+  size.
+- **Coverage.** Add a brand expression index to the generated layout and compare both predicates on
+  the same heap with integer parameters, with index-only scans enabled and discouraged. Repeat after
+  rewriting every hundredth row and after vacuum with analyze. Record visibility when available.
+  Other plan choices may change.
+- **Write controls.** Change stock on the ordinary update IDs. Cross the same insert IDs with 96 and
+  5,120 byte descriptions in empty document tables with and without GIN. Use the first 8,192
+  products for hybrid fill factors 80 and 100 and for expression versus generated with only primary
+  and brand indexes. Check matched ordinary review updates, space and WAL. The compact subset and
+  single passes limit generalization.
+- **Mixed clients.** Each shuffled group of 20 calls contains eight full reads from a reserved pool
+  of 1,024 IDs, two ordered five-ID reads, five review increments to one shared row and five random
+  increments. Keep the data across the entire burst. Verify final increments and response
+  identities. Record failures, throughput, completion quartiles, latency tails, table counters, WAL,
+  GIN pending samples when available and explicit cleanup and vacuum time. Replay a brand count
+  after load, after explicit GIN cleanup where applicable and after vacuum.
+- **Arrival policy.** Four closed-loop clients each issue 12,000 calls. Artificially lower the
+  worker GIN pending-list limit to 512 KiB. Separately enable autovacuum and use two staggered
+  clients each issuing 2,000 calls at 2,000 aggregate scheduled arrivals per second with the usual 4
+  MiB limit. Keep late work and report start lag and scheduled-to-finish latency. Compare the
+  observed counters with the configuration. These short bursts vary several factors together and
+  cannot establish sustained throughput, vacuum equilibrium or a production service level.
+
+Smoke shortens the diagnostic cycles, traces, subsets and client streams. Published measurements use
+full mode. The [runner](run.py), [controls](controls.py), [write studies](extras.py) and
+[client streams](service.py) specify exact operations.

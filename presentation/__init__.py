@@ -1,33 +1,36 @@
 """Names and query semantics shared by the report and figures."""
 
 DESIGNS = {
-    "rel": ("Relational", "Four joins to rebuild the product"),
+    "rel": ("Relational · 4 joins", "Rebuilds the product with four subtype joins"),
     "plain": ("Plain JSONB", "Stored document · primary key only"),
     "gin": ("JSONB + GIN", "Whole-document GIN index"),
-    "expr": ("JSONB + B-trees", "Four expression indexes"),
-    "hybrid": ("Hybrid", "Typed columns + JSONB attributes"),
+    "expr": ("JSONB + expressions", "Four B-tree indexes on JSONB expressions"),
+    "hybrid": ("Hybrid · JSONB count", "Typed fields · review count in JSONB attributes"),
+    "flat": ("Relational · 1 row", "One typed row per product · no joins"),
+    "generated": ("JSONB + typed brand", "Indexed generated integer brand + 3 expression indexes"),
+    "hot": ("Hybrid · typed count", "JSONB attributes · review count in an integer column"),
 }
 
 WORKLOADS = {
     "point": (
         "Full product by ID",
-        "Plain JSONB returns a stored document. The relational query uses four subtype joins to rebuild the same response.",
+        "Each lookup returns the same product as text. The four document layouts return stored JSONB. The others build it on demand, using four subtype joins in one relational layout and one row in the other.",
     ),
     "selective": (
         "Brand count",
-        "Plain JSONB and GIN use the same containment query. The targeted B-tree tests the extracted brand ID.",
+        "Each query counts one low-frequency brand (ID ≥ 100). Plain JSONB and GIN use containment. The two other document layouts compare an extracted integer or a stored generated column.",
     ),
     "broad": (
         "Category count",
-        "Each category has equal weight. A common category can require many heap visits even with an index.",
+        "Each category in the trace gets equal weight even though category sizes differ. Common categories can require many heap visits even with an index.",
     ),
     "nested": (
         "Category + warranty",
-        "The count requires both a category and a warranty term. The expression indexes use scalar comparisons while GIN uses containment.",
+        "The count requires both a category and a warranty term. Plain JSONB and GIN use containment. The other layouts compare two scalar values.",
     ),
     "range": (
         "Price range",
-        "Each query counts prices in a 100-cent interval. The targeted B-tree orders prices as integers. A document GIN index cannot supply that ordering.",
+        "Each query counts prices in a 100-cent interval. A B-tree can order prices as integers. A document GIN index cannot supply that ordering.",
     ),
     "insert": (
         "Insert",
@@ -35,15 +38,18 @@ WORKLOADS = {
     ),
     "update": (
         "Update",
-        "Increment one review count on an ordinary product. Hybrid stores the count in JSONB alongside other attributes. Relational updates a typed column.",
+        "Increment one review count on an ordinary product. Both relational layouts and the hybrid with a typed count update an integer column. The others modify JSONB.",
     ),
     "large_update": (
         "Large update",
-        "Increment one review count on a product with a long description. The review count and description share a single value in the JSONB designs and hybrid.",
+        "Increment one review count on a product with a long description. The four document layouts and the hybrid with a JSONB count store the count and description together in one JSONB value.",
     ),
 }
 
 ICONS = {
+    "flat": "M4 6h16q1 0 1 1v10q0 1-1 1H4q-1 0-1-1V7q0-1 1-1 M9 6v12M15 6v12",
+    "generated": "M9 3H7q-2 0-2 2v4q0 3-3 3 3 0 3 3v4q0 2 2 2h2 M11 5h10v14H11zM11 10h10M11 14.5h10",
+    "hot": "M12 4H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M3 9h8M8 9v11 M15 7l-2 10M20 7l-2 10M12 10h10M11 14h10",
     "db": "M3 5.5a9 3.5 0 1 0 18 0a9 3.5 0 1 0 -18 0 M3 5.5v13c0 4.7 18 4.7 18 0v-13 M3 12c0 4.7 18 4.7 18 0",
     "down": "M6 9l6 6 6-6",
     "download": "M12 3v12m-5-5 5 5 5-5 M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4",

@@ -1,11 +1,11 @@
 [
   {
-    "Execution Time": 0.534,
+    "Execution Time": 0.491,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 0.529,
-      "Actual Total Time": 0.529,
+      "Actual Startup Time": 0.487,
+      "Actual Total Time": 0.487,
       "Async Capable": false,
       "Local Dirtied Blocks": 0,
       "Local Hit Blocks": 0,
@@ -14,6 +14,9 @@
       "Local Read Blocks": 0,
       "Local Written Blocks": 0,
       "Node Type": "Aggregate",
+      "Output": [
+        "count(*)"
+      ],
       "Parallel Aware": false,
       "Partial Mode": "Simple",
       "Plan Rows": 1,
@@ -22,12 +25,12 @@
         {
           "Actual Loops": 1,
           "Actual Rows": 188,
-          "Actual Startup Time": 0.516,
-          "Actual Total Time": 0.523,
+          "Actual Startup Time": 0.476,
+          "Actual Total Time": 0.482,
           "Alias": "products",
           "Async Capable": false,
           "Heap Fetches": 0,
-          "Index Cond": "(brand = 3620)",
+          "Index Cond": "(products.brand = 3620)",
           "Index Name": "brand_idx",
           "Local Dirtied Blocks": 0,
           "Local Hit Blocks": 0,
@@ -36,6 +39,9 @@
           "Local Read Blocks": 0,
           "Local Written Blocks": 0,
           "Node Type": "Index Only Scan",
+          "Output": [
+            "brand"
+          ],
           "Parallel Aware": false,
           "Parent Relationship": "Outer",
           "Plan Rows": 194,
@@ -43,9 +49,10 @@
           "Relation Name": "products",
           "Rows Removed by Index Recheck": 0,
           "Scan Direction": "Forward",
+          "Schema": "hybrid",
           "Shared Dirtied Blocks": 0,
           "Shared Hit Blocks": 0,
-          "Shared I/O Read Time": 0.477,
+          "Shared I/O Read Time": 0.441,
           "Shared I/O Write Time": 0.0,
           "Shared Read Blocks": 5,
           "Shared Written Blocks": 0,
@@ -62,7 +69,7 @@
       ],
       "Shared Dirtied Blocks": 0,
       "Shared Hit Blocks": 0,
-      "Shared I/O Read Time": 0.477,
+      "Shared I/O Read Time": 0.441,
       "Shared I/O Write Time": 0.0,
       "Shared Read Blocks": 5,
       "Shared Written Blocks": 0,
@@ -95,7 +102,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.017,
+    "Planning Time": 0.015,
     "Triggers": []
   }
 ]

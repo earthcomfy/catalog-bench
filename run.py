@@ -1,25 +1,33 @@
 """Run the catalog benchmark with a single PostgreSQL client."""
 
+import argparse
 import csv
 import gc
 import hashlib
+import importlib.metadata
 import json
 import os
 import platform
 import subprocess
 import sys
 import time
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
 import psycopg
 
 import cluster
+import controls
+import evidence
+import extras
 import model
 import schedule
+import service
+import startup
 import workloads as w
 
-SEED, EXTRA = 48371, 128
+EXTRA = 128
 
 
 def utc():
@@ -131,10 +139,11 @@ def operation(c, statement, params):
     return c.execute(statement, params, prepare=False).fetchall()
 
 
-def block(c, writer, statements, d, task, trial, pos, trace, expected, ledger):
+def block(c, writer, statements, d, task, trial, pos, trace, checks, ledger, m):
     statement = statements[d][task]
     write_task = task in w.WRITES
-    ids = schedule.probes(task, trial, len(trace))
+    ids = schedule.probes(task, trial, len(trace), m["trace_seed"])
+    batch = [(p, trace[p - 1]) for p in ids]
     record = {
         "design": d,
         "workload": task,
@@ -149,84 +158,109 @@ def block(c, writer, statements, d, task, trial, pos, trace, expected, ledger):
         lookup = (
             "SELECT doc FROM source WHERE id=%s" if task == "insert" else statements[d]["point"]
         )
-    for probe in ids:
-        params = trace[probe - 1]
-        warmed = operation(c, lookup, params)
-        if len(warmed) != 1:
-            raise ValueError(f"Missing warmup result for {task} {probe}")
-        if task in w.READS and task != "point" and warmed != [(expected[d][task][probe - 1],)]:
-            raise ValueError(f"Warmup count mismatch for {task} {probe}")
-        record["warm"].append(probe)
+    samples = []
+    texts = []
+    m["active"] = {"design": d, "workload": task, "trial": trial + 1, "position": pos + 1}
     gc.collect()
     gc.disable()
     try:
-        samples = []
-        for i, probe in enumerate(ids):
-            p = trace[probe - 1]
+        for probe, p in batch:
+            warmed = operation(c, lookup, p)
+            if len(warmed) != 1:
+                raise ValueError(f"Missing warmup result for {task} {probe}")
+            if (
+                not write_task
+                and task != "point"
+                and warmed != [(checks["reads"][d][task][probe - 1],)]
+            ):
+                raise ValueError(f"Warmup count mismatch for {task} {probe}")
+            record["warm"].append(probe)
+        last = time.perf_counter_ns()
+        for i, (probe, p) in enumerate(batch, 1):
             t0 = time.perf_counter_ns()
             result = operation(c, statement, p)
-            ns = time.perf_counter_ns() - t0
-            if write_task and result != [(p[0],)]:
-                raise ValueError((task, d, p, result))
-            if task == "point" and (len(result) != 1 or result[0][0] != p[0]):
-                raise ValueError((task, d, p))
-            if not write_task and task != "point" and result != [(expected[d][task][probe - 1],)]:
-                raise ValueError((task, d, p, result))
+            end = time.perf_counter_ns()
+            if task == "point":
+                if len(result) != 1 or result[0][0] != p[0]:
+                    raise ValueError((task, d, p))
+                texts.append((probe, result[0][1]))
+            else:
+                expected = p[0] if write_task else checks["reads"][d][task][probe - 1]
+                if result != [(expected,)]:
+                    raise ValueError((task, d, p, result))
             record["timed"].append(probe)
-            samples.append((d, task, trial + 1, pos + 1, i + 1, probe, ns / 1000))
+            samples.append((d, task, trial + 1, pos + 1, i, probe, end - t0, t0 - last))
+            last = end
+            del result
+    except Exception:
+        m["active"].update(completed=len(samples), probe=probe)
+        raise
     finally:
         gc.enable()
+    for probe, doc in texts:
+        if hashlib.sha256(doc.encode()).hexdigest() != checks["proofs"]["source"][task][probe - 1]:
+            raise ValueError("timed point mismatch")
     writer.writerows(samples)
     ledger["blocks"].append(record)
+    m.pop("active")
 
 
-def explain(c, out, statements, traces):
-    plans = out / "plans"
-    plans.mkdir()
-    controls = {}
-    prefix = "EXPLAIN (ANALYZE, BUFFERS, WAL, FORMAT JSON) "
-    for d in model.DESIGNS:
-        controls[d] = {}
-        for task, statement in statements[d].items():
-            alt = w.control_sql(d, task)
-            if alt:
-                controls[d][task] = alt
-            for suffix, sql in [("", statement), ("-control", alt)]:
-                if sql:
-                    plan = c.execute(prefix + sql, traces[task][0]).fetchone()[0]
-                    write(plans / f"{d}-{task}{suffix}.json", plan)
-    write(out / "controls.json", controls)
+def explain(c, out, statements, traces, run_id):
+    """Collect diagnostic plans independently of sample clocks. Never persist plan writes."""
+    (out / "plans").mkdir()
+    alts = {d: {t: q for t in schedule.TASKS if (q := w.control_sql(d, t))} for d in model.DESIGNS}
+    write(out / "controls.json", alts)
+    prefix = "EXPLAIN (ANALYZE, VERBOSE, BUFFERS, WAL, FORMAT JSON) "
+    index = {}
+    for d, t, p, control, sql in evidence.plan_specs(statements, alts, traces):
+        params = traces[t][p - 1]
+        name = evidence.plan_name(d, t, p, control)
+        with c.transaction(force_rollback=True):
+            plan = c.execute(prefix + sql, params, prepare=False).fetchone()[0]
+        write(out / name, plan)
+        index[name] = dict(
+            **evidence.binding(run_id, d, t, p, control, sql, params),
+            sha256=evidence.digest(out / name),
+        )
+    write(out / "plan-index.json", index)
 
 
-def execute(smoke, out):
-    n, trials = (10000, 2) if smoke else (1000000, 5)
-    out.mkdir(parents=True, exist_ok=False)
-    ledger = {"blocks": [], "discarded_writes": []}
-    m = dict(
-        protocol=schedule.VERSION,
-        rows=n,
-        trials=trials,
-        seed=SEED,
-        extra=EXTRA,
-        smoke=smoke,
-        started=utc(),
-        python=platform.python_version(),
-        psycopg=psycopg.__version__,
-        platform=platform.platform(),
-        logical_cpu=os.cpu_count(),
-        **hardware(),
-        before=load(True),
-        blocks=[],
-        checksums={},
-    )
-    statements = {d: {k: w.sql(d, k) for k in (*w.READS, *w.WRITES)} for d in model.DESIGNS}
+def snapshot(c, d):
+    c.execute("SELECT pg_stat_force_next_flush()")
+    c.execute("SELECT pg_stat_clear_snapshot()")
+    return c.execute(
+        """SELECT pg_current_wal_insert_lsn()-'0/0'::pg_lsn,
+        n_tup_ins,n_tup_upd,n_tup_hot_upd,n_tup_newpage_upd
+        FROM pg_stat_user_tables WHERE schemaname=%s AND relname='products'""",
+        (d,),
+    ).fetchone()
+
+
+def build(c, n, seed, out):
+    log = []
+    for i, (stage, stmt) in enumerate(model._steps(n, seed, EXTRA), 1):
+        if not log or log[-1][1] != stage:
+            print(utc(), "loading", stage)
+        start = time.perf_counter_ns()
+        c.execute(stmt)
+        log.append((i, stage, stmt.split()[0], time.perf_counter_ns() - start))
+    table(out / "build.csv", "step design command ns", log)
+
+
+def measure(out, m):
+    smoke, n, trials = m["smoke"], m["rows"], m["trials"]
+    seed, trace_seed = m["seed"], m["trace_seed"]
+    statements = {d: {k: w.sql(d, k) for k in schedule.TASKS} for d in model.DESIGNS}
     write(out / "sql.json", statements)
-    (out / "setup.sql").write_text(model.setup_sql(n, SEED, EXTRA))
-    checks = {"canonical": {}, "writes": {}}
+    (out / "setup.sql").write_text(model.setup_sql(n, seed, EXTRA))
+    checks = {"canonical": {}, "writes": {}, "proofs": {}}
+    ledger = {"blocks": [], "discarded_writes": []}
+    costs = []
     with cluster.workspace(smoke) as (root, free), (out / "samples.csv").open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["design", "workload", "trial", "position", "seq", "probe", "us"])
+        writer.writerow(["design", "workload", "trial", "position", "seq", "probe", "ns", "gap_ns"])
         m.update(postgres=cluster.init(root), disk_free_bytes=free)
+        m["phase"] = "load"
         with cluster.server(root) as c:
             write(
                 out / "settings.json",
@@ -237,13 +271,16 @@ def execute(smoke, out):
                 ),
             )
             m["version"] = c.execute("SELECT version()").fetchone()[0]
-            print(utc(), "build", n)
-            model.build(c, n, SEED, EXTRA)
+            m["locale"] = c.execute(
+                "SELECT datcollate,datctype FROM pg_database WHERE datname=current_database()"
+            ).fetchone()
+            build(c, n, seed, out)
             storage(c, out)
             m["distribution"] = describe(c, n)
             checks["subtypes"] = subtypes(c, n)
             if checks["subtypes"] != m["distribution"]["categories"]:
                 raise ValueError("Subtype counts differ from source")
+            m["phase"] = "equivalence"
             for d in ("source", *model.DESIGNS):
                 print(utc(), "digest", d)
                 checks["canonical"][d] = fingerprint(
@@ -251,23 +288,22 @@ def execute(smoke, out):
                 )
             if len(set(checks["canonical"].values())) != 1:
                 raise ValueError(checks["canonical"])
-            traces = w.traces(c, n, SEED, smoke)
+            traces = w.traces(c, n, trace_seed, smoke)
             write(out / "traces.json", traces)
             m["checksums"].update(
-                catalog=checks["canonical"]["source"],
-                traces=hashlib.sha256((out / "traces.json").read_bytes()).hexdigest(),
+                catalog=checks["canonical"]["source"], traces=evidence.digest(out / "traces.json")
             )
             print(utc(), "verify reads")
-            checks["reads"] = w.verify_reads(c, model.DESIGNS, traces)
-            write(out / "checks.json", checks)
+            checks["reads"] = w.verify_reads(c, model.DESIGNS, traces, checks["proofs"])
             c.execute("CHECKPOINT")
             m["pre_timing"] = load(True)
-
+            m["phase"] = "read"
             for trial in range(trials):
-                for task in schedule.order(w.READS, trial, 0):
+                print(utc(), "reads", trial + 1)
+                for task in schedule.order(w.READS, trial, 0, trace_seed):
                     m["blocks"].append(dict(trial=trial + 1, workload=task, **load()))
                     for pos, d in enumerate(
-                        schedule.order(model.DESIGNS, trial, w.READS.index(task))
+                        schedule.order(model.DESIGNS, trial, schedule.TASKS.index(task), trace_seed)
                     ):
                         block(
                             c,
@@ -278,11 +314,13 @@ def execute(smoke, out):
                             trial,
                             pos,
                             traces[task],
-                            checks["reads"],
+                            checks,
                             ledger,
+                            m,
                         )
                     f.flush()
             m["after_reads"] = load(True)
+        m["phase"] = "write"
         with cluster.server(root, True) as c:
             for task in w.WRITES:
                 for d in model.DESIGNS:
@@ -295,15 +333,29 @@ def execute(smoke, out):
                         {"design": d, "workload": task, "probes": ids}
                     )
         for trial in range(trials):
-            for task in schedule.order(w.WRITES, trial, 0):
+            print(utc(), "writes", trial + 1)
+            for task in schedule.order(w.WRITES, trial, 0, trace_seed):
                 with cluster.server(root, True) as c:
                     m["blocks"].append(dict(trial=trial + 1, workload=task, **load()))
                     for pos, d in enumerate(
-                        schedule.order(model.DESIGNS, trial, w.WRITES.index(task))
+                        schedule.order(model.DESIGNS, trial, schedule.TASKS.index(task), trace_seed)
                     ):
+                        before = snapshot(c, d)
                         block(
-                            c, writer, statements, d, task, trial, pos, traces[task], None, ledger
+                            c,
+                            writer,
+                            statements,
+                            d,
+                            task,
+                            trial,
+                            pos,
+                            traces[task],
+                            checks,
+                            ledger,
+                            m,
                         )
+                        delta = [int(y - x) for x, y in zip(before, snapshot(c, d), strict=True)]
+                        costs.append((task, trial + 1, d, *delta))
                     f.flush()
                     if task == "insert":
                         subtypes(c, n + len(traces[task]))
@@ -311,18 +363,88 @@ def execute(smoke, out):
                         d: w.verify_writes(c, d, task, traces[task]) for d in model.DESIGNS
                     }
         m["post_timing"] = load(True)
-        print(utc(), "capture plans")
-        with cluster.server(root, True) as c:
-            explain(c, out, statements, traces)
-    write(out / "order.json", ledger)
-    m["checksums"]["order"] = hashlib.sha256((out / "order.json").read_bytes()).hexdigest()
-    m["finished"] = utc()
-    write(out / "checks.json", checks)
-    write(out / "manifest.json", m)
+        table(
+            out / "write-cost.csv",
+            "workload trial design wal_bytes inserted updated hot_updated new_page",
+            costs,
+        )
+        write(out / "order.json", ledger)
+        write(out / "checks.json", checks)
+        m["checksums"]["order"] = evidence.digest(out / "order.json")
+        for study in ("plans", "startup", "controls", "extras", "service", "paced"):
+            print(utc(), study)
+            m["phase"] = study
+            with cluster.server(root, True, autovacuum=study == "paced") as c:
+                if study == "plans":
+                    explain(c, out, statements, traces, m["run_id"])
+                elif study == "startup":
+                    startup.collect(c, out, traces, trace_seed, smoke, checks["reads"])
+                elif study == "controls":
+                    controls.collect(c, out, traces, trace_seed, smoke)
+                elif study == "extras":
+                    extras.collect(c, out, traces, trace_seed, smoke)
+                else:
+                    service.collect(c, out, traces, trace_seed, smoke, paced=study == "paced")
+
+
+def execute(smoke, out, seed=48371, trace_seed=48371):
+    out.mkdir(parents=True, exist_ok=False)
+    files = evidence.sources()
+    frozen = {
+        "protocol": schedule.VERSION,
+        "run_id": str(uuid.uuid4()),
+        "started": utc(),
+        "sources": files,
+        "revision": evidence.identity(files),
+        "rows": 10000 if smoke else 1000000,
+        "trials": 2 if smoke else schedule.TRIALS,
+        "seed": seed,
+        "trace_seed": trace_seed,
+        "extra": EXTRA,
+        "smoke": smoke,
+        "python": platform.python_version(),
+        "psycopg": psycopg.__version__,
+        "packages": {d: importlib.metadata.version(d) for d in ("psycopg", "psycopg-binary")},
+    }
+    write(out / "preflight.json", frozen)
+    m = dict(
+        **frozen,
+        platform=platform.platform(),
+        logical_cpu=os.cpu_count(),
+        **hardware(),
+        before=load(True),
+        blocks=[],
+        checksums={},
+        phase="init",
+    )
+    try:
+        print(utc(), "start", frozen["run_id"], frozen["revision"])
+        measure(out, m)
+        with (out / "samples.csv").open(newline="") as f:
+            summary = list(evidence.summary(csv.DictReader(f)))
+        table(out / "summary.csv", " ".join(summary[0]), (r.values() for r in summary))
+        if files != evidence.sources():
+            raise ValueError("collection code changed during execution")
+        m.update(phase="complete", finished=utc())
+        m["artifacts"] = {
+            p.relative_to(out).as_posix(): evidence.digest(p)
+            for p in sorted(out.rglob("*"))
+            if p.is_file()
+        }
+        m["seal"] = evidence.identity(m)
+        write(out / "manifest.json", m)
+    except BaseException as exc:
+        m.update(failed=utc(), error=type(exc).__name__, sqlstate=getattr(exc, "sqlstate", None))
+        write(out / "failure.json", m)
+        raise
     print(utc(), "done", out)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("full", "smoke"):
-        raise SystemExit("use ./bench full|smoke [destination]")
-    execute(sys.argv[1] == "smoke", Path(sys.argv[2]))
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("mode", choices=("full", "smoke"))
+    cli.add_argument("out", type=Path)
+    cli.add_argument("--seed", type=int, default=48371)
+    cli.add_argument("--trace-seed", type=int, default=48371)
+    args = cli.parse_args()
+    execute(args.mode == "smoke", args.out, args.seed, args.trace_seed)

@@ -9,6 +9,26 @@
     "selective": "SELECT count(*) FROM expr.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer",
     "update": "UPDATE expr.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id"
   },
+  "flat": {
+    "broad": "SELECT count(*) FROM flat.products WHERE category = (%s::jsonb->>'category')",
+    "insert": "INSERT INTO flat.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',\n    (doc->>'price')::integer, (doc->>'stock')::integer,\n    (doc#>>'{attrs,warranty,months}')::integer, (doc#>>'{attrs,reviews}')::integer,\n    doc#>>'{attrs,note}', jsonb_exists(doc->'attrs','note'), doc#>>'{attrs,description}',\n    (doc#>>'{attrs,size}')::text, (doc#>>'{attrs,fabric}')::text,\n    (doc#>>'{attrs,watts}')::integer, (doc#>>'{attrs,connector}')::text,\n    (doc#>>'{attrs,width_mm}')::integer, (doc#>>'{attrs,finish}')::text,\n    (doc#>>'{attrs,weight_g}')::integer, (doc#>>'{attrs,activity}')::text FROM public.source WHERE id=%s::bigint RETURNING id",
+    "large_update": "UPDATE flat.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id",
+    "nested": "SELECT count(*) FROM flat.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND months = (facet#>>'{attrs,warranty,months}')::integer",
+    "point": "SELECT id, doc::text FROM flat.canonical WHERE id = %s::bigint",
+    "range": "SELECT count(*) FROM flat.products WHERE price >= %s::integer AND price < %s::integer",
+    "selective": "SELECT count(*) FROM flat.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "update": "UPDATE flat.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id"
+  },
+  "generated": {
+    "broad": "SELECT count(*) FROM generated.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
+    "insert": "INSERT INTO generated.products (id, doc) SELECT id, doc FROM public.source WHERE id=%s::bigint RETURNING id",
+    "large_update": "UPDATE generated.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id",
+    "nested": "SELECT count(*) FROM generated.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "point": "SELECT id, doc::text FROM generated.canonical WHERE id = %s::bigint",
+    "range": "SELECT count(*) FROM generated.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
+    "selective": "SELECT count(*) FROM generated.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "update": "UPDATE generated.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id"
+  },
   "gin": {
     "broad": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
     "insert": "INSERT INTO gin.products SELECT id, doc FROM public.source WHERE id=%s::bigint RETURNING id",
@@ -18,6 +38,16 @@
     "range": "SELECT count(*) FROM gin.products WHERE (doc->>'price')::integer >= %s::integer AND (doc->>'price')::integer < %s::integer",
     "selective": "SELECT count(*) FROM gin.products WHERE doc @> %s::jsonb",
     "update": "UPDATE gin.products SET doc = jsonb_set(doc, '{attrs,reviews}', to_jsonb((doc#>>'{attrs,reviews}')::integer + 1), false) WHERE id = %s::bigint RETURNING id"
+  },
+  "hot": {
+    "broad": "SELECT count(*) FROM hot.products WHERE category = (%s::jsonb->>'category')",
+    "insert": "INSERT INTO hot.products SELECT id, doc->>'category', (doc->>'brand')::integer, doc->>'title',\n    (doc->>'price')::integer, (doc->>'stock')::integer, (doc->'attrs')-'reviews', (doc#>>'{attrs,reviews}')::integer FROM public.source WHERE id=%s::bigint RETURNING id",
+    "large_update": "UPDATE hot.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id",
+    "nested": "SELECT count(*) FROM hot.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE category = facet->>'category' AND (attrs#>>'{warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
+    "point": "SELECT id, doc::text FROM hot.canonical WHERE id = %s::bigint",
+    "range": "SELECT count(*) FROM hot.products WHERE price >= %s::integer AND price < %s::integer",
+    "selective": "SELECT count(*) FROM hot.products WHERE brand = (%s::jsonb->>'brand')::integer",
+    "update": "UPDATE hot.products SET reviews = reviews + 1 WHERE id = %s::bigint RETURNING id"
   },
   "hybrid": {
     "broad": "SELECT count(*) FROM hybrid.products WHERE category = (%s::jsonb->>'category')",

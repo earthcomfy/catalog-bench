@@ -36,7 +36,7 @@
         <div>
           <h1>PostgreSQL JSONB vs Relational</h1>
           <p>
-            @@MODE@@@@VERSION@@ <span>·</span> @@POP@@ <span>·</span> 5 schema designs
+            @@MODE@@@@VERSION@@ <span>·</span> @@POP@@ <span>·</span> @@DESIGNS@@ schema designs
             <span>·</span> 1 client
           </p>
         </div>
@@ -53,17 +53,20 @@
       <div class="panels">
         <details id="sql">
           <summary>
-            @@icon-code@@ SQL &amp; query plans <small>5 queries</small>@@icon-down@@
+            @@icon-code@@ SQL &amp; query plans <small>@@DESIGNS@@ queries</small>@@icon-down@@
           </summary>
           @@SQL@@
         </details>
         <details id="timings">
           <summary>
-            @@icon-timer@@ Trial timings <small>@@TRIALS@@ trials per design</small>@@icon-down@@
+            @@icon-timer@@ Trial timings &amp; variation
+            <small>@@TRIALS@@ trials per design</small>@@icon-down@@
           </summary>
           <p>
             Trial medians appear in execution order. The overall median pools every sample. P95 uses
-            nearest rank and requires at least 100 samples.
+            nearest rank and requires at least 100 samples. Every tied leader gets credit in a
+            trial. Means and totals use all timed calls. Trial ranges describe this trace. Repeated
+            probes share cache state, so these ranges cannot establish statistical significance.
           </p>
           @@TIMINGS@@
         </details>
@@ -73,27 +76,30 @@
           </summary>
           <h3>Setup</h3>
           <p>
-            One client timed @@COUNT@@ operations on @@POP@@ using @@VERSION@@. Timings include
-            planning, execution and transfer of the result. Writes include synchronous commit. Each
-            run used a fresh cluster. Each write trial used its own copy of the baseline.
+            The main tables cover @@COUNT@@ operations across the displayed runs on @@POP@@ using
+            @@VERSION@@. A single local client timed each call from execution through fetch,
+            including planning, result transfer, decoding and synchronous commit for writes. Checks
+            ran outside the clock. Each run started with a fresh cluster. The client warmed each
+            block immediately before timing it.
           </p>
           <h3>Read queries</h3>
           <p>
-            Plain JSONB stored the product document. Relational used four subtype joins to
-            reconstruct it. Each trial reused the same warmed IDs. Counts return a single number.
-            Each filter block warmed every probe once, then timed the same sequence. Order changed
-            across trials. Indexes and operators both affect performance.
+            Lookups return identical JSON text. Document layouts read stored products. The other
+            layouts reconstruct them. Counts return one number. Each trial reused the same probes,
+            with matching order across designs. Both indexes and operators influence the results.
           </p>
           <h3>Writes</h3>
           <p>
-            Inserts read staged JSONB. Updates increment the review count. @@SCOPE@@ Short bursts
-            exclude later maintenance.
+            Each write workload started from a fresh baseline copy in every trial. Inserts read
+            staged JSONB. Updates increment the review count. @@SCOPE@@ The clock excludes later
+            maintenance.
           </p>
           <h3>Reading the results</h3>
           <p>
             Ranks use unrounded pooled medians. Equal times share a rank. The fastest median in each
             run sets the 100% mark for that workload. A bar at 50% means twice the median latency.
-            This comparison measures a single client and cannot predict concurrent throughput.
+            Rounding can hide small differences. The separate concurrent tests use a different mix
+            of calls.
           </p>
           @@REPLICATION@@
           <div class="links">
@@ -109,6 +115,47 @@
           </p>
           @@SWITCH@@ @@STORAGE@@
         </details>
+        <details id="cost">
+          <summary>
+            @@icon-db@@ Setup &amp; write costs
+            <small>WAL and heap-only updates</small>@@icon-down@@
+          </summary>
+          <p>
+            Setup adds the design’s build steps, including indexes and vacuum, in a single fixed
+            order. It excludes staging. WAL measures the change in the cluster’s log insertion
+            position across each block, including warmup and full-page images, divided by timed
+            writes. HOT is the share of updates PostgreSQL recorded as heap-only in the products
+            table.
+          </p>
+          @@SWITCH@@ @@COST@@
+        </details>
+        <details id="diagnostics">
+          <summary>
+            @@icon-code@@ Query experiments <small>Plans, indexes and pauses</small>@@icon-down@@
+          </summary>
+          @@SWITCH@@ @@DIAGNOSTICS@@
+        </details>
+        <details id="service">
+          <summary>
+            @@icon-timer@@ Concurrent clients
+            <small>Closed loop and paced arrivals</small>@@icon-down@@
+          </summary>
+          <p>
+            Each short burst mixes 40% full lookups, 10% lists of five IDs and 50% updates. Half the
+            updates target one shared product. Each closed-loop client waits for a response before
+            issuing its next call. The paced test keeps scheduled arrivals and queues late calls.
+            Client counts, GIN limits and maintenance settings also differ between tests. Each
+            layout runs once per mode in sequence. Order and host load can affect results. Only GIN
+            has pending-list sampling.
+          </p>
+          <p>
+            Call percentiles use nearest rank and exclude scheduling delay. WAL covers the cluster
+            during the burst. These measurements describe short runs on this host. Long-term
+            capacity and rare tail events require longer tests.
+          </p>
+          @@SWITCH@@ @@SERVICE@@
+        </details>
+        @@SEEDS@@ @@MAINTENANCE@@
         <details id="raw">
           <summary>
             @@icon-download@@ Raw data <small>Samples, settings and SQL</small>@@icon-down@@

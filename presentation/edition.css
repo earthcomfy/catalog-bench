@@ -305,13 +305,13 @@ p {
 
 .grid {
   display: grid;
-  grid-template-columns: 28.5% 1fr 11.4% 11%;
+  grid-template-columns: max(29%, 350px) 1fr 11.4% 11%;
   align-items: center;
   padding-right: 9px;
 }
 
 [data-mode="compare"] .grid {
-  grid-template-columns: 28.5% 1fr repeat(3, 10.8%);
+  grid-template-columns: max(29%, 350px) 1fr repeat(3, 10.8%);
 }
 
 .heading {
@@ -332,7 +332,7 @@ p {
 }
 
 .heading span:where(:first-child) {
-  padding-left: 101px;
+  padding-left: 88px;
 }
 
 .heading span:where(:nth-child(n + 3)) {
@@ -344,7 +344,8 @@ p {
 }
 
 .item {
-  height: 71px;
+  min-height: 65px;
+  padding-block: 4px;
   font: 500 14px var(--mono);
   letter-spacing: -0.45px;
   text-align: right;
@@ -359,7 +360,7 @@ p {
   grid-template-columns: 35px 23px 1fr;
   align-items: center;
   text-align: left;
-  gap: 21px;
+  gap: 15px;
   padding-right: 12px;
 }
 
@@ -423,7 +424,8 @@ p {
 
 .time {
   color: var(--ink);
-  font-size: 16px;
+  font-size: clamp(13px, 1.28vw, 16px);
+  white-space: nowrap;
 }
 
 .win {
@@ -432,12 +434,19 @@ p {
 
 .tail {
   color: var(--mid);
-  font-size: 14.5px;
+  font-size: clamp(12px, 1.2vw, 14.5px);
+  white-space: nowrap;
 }
 
+.sr-only,
 .time small,
 .tail small {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .footnote {
@@ -542,6 +551,56 @@ pre {
   color: var(--mid);
 }
 
+.scroll {
+  overflow-x: auto;
+  margin-bottom: 20px;
+  scrollbar-color: #555 transparent;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+caption {
+  text-align: left;
+  font-weight: 580;
+  padding: 14px 0 6px;
+  color: var(--ink);
+  text-wrap: wrap;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+thead {
+  color: var(--mid);
+}
+
+th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+  padding-left: 0;
+  border-right: 1px solid var(--line);
+}
+
+td {
+  font: 500 13px var(--mono);
+}
+
 .store {
   display: grid;
   grid-template-columns: 1.7fr 4fr repeat(4, 1fr);
@@ -644,11 +703,11 @@ footer :where(a) {
   }
 
   .grid {
-    grid-template-columns: 30% 1fr 13% 13%;
+    grid-template-columns: 34% 1fr 13% 13%;
   }
 
   [data-mode="compare"] .grid {
-    grid-template-columns: 30% 1fr repeat(3, 12%);
+    grid-template-columns: 34% 1fr repeat(3, 12%);
   }
 
   .store {
@@ -679,6 +738,10 @@ footer :where(a) {
     gap: 22px;
   }
 
+  .design b {
+    font-size: 15px;
+  }
+
   .design {
     grid-template-columns: 22px 1fr;
   }
@@ -692,13 +755,13 @@ footer :where(a) {
   }
 
   .speed {
-    grid-template-columns: 1fr 70px;
+    grid-template-columns: 1fr 72px;
   }
 
   .item,
   .tail,
   .time {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .footnote {
@@ -725,6 +788,19 @@ footer :where(a) {
 }
 
 @media (width<=760px) {
+  th,
+  td {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  th:first-child {
+    white-space: normal;
+    min-width: 108px;
+    max-width: 130px;
+    overflow-wrap: anywhere;
+  }
+
   .wrap {
     width: 91%;
   }
@@ -853,11 +929,16 @@ footer :where(a) {
   }
 
   .speed {
-    grid-template-columns: 1fr 70px;
+    grid-template-columns: 1fr 72px;
   }
 
   .time small,
   .tail small {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    overflow: visible;
     font:
       500 11px/1.5 "DM Sans",
       sans-serif;

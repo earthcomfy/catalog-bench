@@ -1,0 +1,94 @@
+{
+  "scope": "Three successive smoke pilots, three full builds, and one separate scaled maintenance diagnostic. Only full builds contribute to the core comparisons.",
+  "attempts": [
+    {
+      "label": "smoke1",
+      "status": "complete",
+      "started": "2026-12-30T20:56:42.078890+00:00",
+      "finished": "2026-12-30T20:56:59.203159+00:00",
+      "run_id": "77414e89-983a-49a4-a919-c4346e6ac89a",
+      "rows": 10000,
+      "trials": 2,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "5aaa4c4b9366fbf9351581c551585db52c12eac0ed78bfc820dcc9e12332e2df",
+      "seal": "08a881cc45f838b88118d6bfe16af3a623fd8f3d50971d9c459bfb367e65d4d5"
+    },
+    {
+      "label": "smoke2",
+      "status": "complete",
+      "started": "2026-12-30T21:00:18.396274+00:00",
+      "finished": "2026-12-30T21:00:37.515033+00:00",
+      "run_id": "27f714cb-44e2-480f-a4c8-10409b280410",
+      "rows": 10000,
+      "trials": 2,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "98f2a93f73d268c6ebcb3e16881ca3876df8e3c996b3f6961ad433b0e8be0ead",
+      "seal": "cd1d394f42d89b38f66412f5e37a3cefee420567fd64b2a9a89dc66054d393e6"
+    },
+    {
+      "label": "smoke3",
+      "status": "complete",
+      "started": "2026-12-30T21:01:07.989356+00:00",
+      "finished": "2026-12-30T21:01:27.211799+00:00",
+      "run_id": "fd4f4b52-1583-4825-bd03-76085effe835",
+      "rows": 10000,
+      "trials": 2,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "4745ee288c03e02ef3a47e11971dffbaca0d0f62412e6fa4127096d5f020457d",
+      "seal": "4ef45cfa952887ab6e7e3579486c99cf094eae45c1befa07883e9f353b4546ce"
+    },
+    {
+      "label": "primary",
+      "status": "complete",
+      "started": "2026-12-30T21:01:46.454632+00:00",
+      "finished": "2026-12-30T21:13:41.058761+00:00",
+      "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+      "rows": 1000000,
+      "trials": 8,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "4745ee288c03e02ef3a47e11971dffbaca0d0f62412e6fa4127096d5f020457d",
+      "seal": "7e519cc9ea44c0d761a0987946e7c6755966d5f3f16435570674c6d56dd92f00"
+    },
+    {
+      "label": "repeat",
+      "status": "complete",
+      "started": "2026-12-30T21:13:42.219116+00:00",
+      "finished": "2026-12-30T21:22:51.007347+00:00",
+      "run_id": "05a25162-68d0-4a57-850a-66576fe44872",
+      "rows": 1000000,
+      "trials": 8,
+      "seed": 48371,
+      "trace_seed": 48371,
+      "revision": "4745ee288c03e02ef3a47e11971dffbaca0d0f62412e6fa4127096d5f020457d",
+      "seal": "564d71fe1f10b213700891b312af403942a339c104d59e4f7101cf3c18bdfa20"
+    },
+    {
+      "label": "variation",
+      "status": "complete",
+      "started": "2026-12-30T21:22:52.143529+00:00",
+      "finished": "2026-12-30T21:31:47.222078+00:00",
+      "run_id": "d51f12db-e3a3-46af-be4b-02dea8338cc3",
+      "rows": 1000000,
+      "trials": 8,
+      "seed": 92717,
+      "trace_seed": 82717,
+      "revision": "4745ee288c03e02ef3a47e11971dffbaca0d0f62412e6fa4127096d5f020457d",
+      "seal": "1446acc89dce32c90b3dd2c6ff9947ad26254d9436533af41449af77c989304b"
+    },
+    {
+      "label": "sustained",
+      "status": "complete",
+      "rows": 50000,
+      "seed": 48371,
+      "started": "2026-12-30T21:34:48.191993+00:00",
+      "finished": "2026-12-30T21:35:22.236740+00:00",
+      "run_id": "749fae33-6ca6-496d-9207-16d9fda7e5a1",
+      "revision": "e9f2f2b57d4ca623ba196eb444be47c13843c2e5df8155522378907927646f6e",
+      "seal": "0c821683dcaf9a5e51ae10e42dc9a31db8fbec1053a9d4bc2393c5725c79f2c8"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "extra": 128,
+  "packages": {
+    "psycopg": "3.2.9",
+    "psycopg-binary": "3.2.9"
+  },
+  "protocol": "catalog-crossover-v3",
+  "psycopg": "3.2.9",
+  "python": "3.13.2",
+  "revision": "4745ee288c03e02ef3a47e11971dffbaca0d0f62412e6fa4127096d5f020457d",
+  "rows": 1000000,
+  "run_id": "e470b57d-ed46-460a-8d3d-8e9269b89269",
+  "seed": 48371,
+  "smoke": false,
+  "sources": {
+    "PROTOCOL.md": "868027f2db1e9e11b60340ff4efeea3732f980b92d48ea6e9dce61bf4d3d1c33",
+    "bench": "90d577e3056b34534a6e6a8d2ef2c9730a4558ecbeed3540e03e9b54e4bb53a4",
+    "build-postgres": "7e962a4b65072b167af8c4f5bc67dec71e8ba4964f414597c4121cad12b3fad3",
+    "cluster.py": "112e30cbe73e3fc31bb11aae73f4df0a27774275adaabfba9f53ae9932290162",
+    "controls.py": "43429f255cd24b915e135be65d97c15fc44cc8b993480e5b726a5901e3e15fbe",
+    "evidence.py": "df7f2ac22f2ef02b10876da572308bb17398ff038833e39b90f63391fee60b87",
+    "extras.py": "0d7c8419bf754ce78997a305d55f2ac8ee00cface7927a05ea08b3b71006f5b6",
+    "model.py": "4d0fa631b9006d83b1bac84563984a371a15ee1015a2209a409095a9b02604b7",
+    "requirements.txt": "69f56c4dc5a3304a26693f0c2936e10d64bde00164966fff306922a0f85e4773",
+    "run.py": "d52cbd42ec859e3dfd335d474d13a3a8c656905dd6dfac7ae746c4356b6905b6",
+    "schedule.py": "591c9be41362c1883c09f52a797177c1af97cc57e714671bf16070145e59acd3",
+    "service.py": "5068b22b460435a924b11e8855dbb2769bd9462ed4076ef8549c14510cf80dc8",
+    "startup.py": "86bc7149229941b2d4735f62db7276d0492142382e6c7d6af8dd897b0d274e9d",
+    "storage.sql": "163b440b1983d6cedfdd3c37af83139199cac5627827058a6b119e9625676931",
+    "workloads.py": "25901039d1a9064d270030c686f3a6110090734077831d04bb70bc0f31a1eace"
+  },
+  "started": "2026-12-30T21:01:46.454632+00:00",
+  "trace_seed": 48371,
+  "trials": 8
+}

@@ -4,11 +4,14 @@
     "nested": "SELECT count(*) FROM expr.products WHERE doc @> %s::jsonb",
     "selective": "SELECT count(*) FROM expr.products WHERE doc @> %s::jsonb"
   },
+  "flat": {},
+  "generated": {},
   "gin": {
     "broad": "SELECT count(*) FROM gin.products WHERE (doc->>'category') = (%s::jsonb->>'category')",
     "nested": "SELECT count(*) FROM gin.products CROSS JOIN (VALUES (%s::jsonb)) AS params(facet) WHERE (doc->>'category') = facet->>'category' AND (doc#>>'{attrs,warranty,months}')::integer = (facet#>>'{attrs,warranty,months}')::integer",
     "selective": "SELECT count(*) FROM gin.products WHERE (doc->>'brand')::integer = (%s::jsonb->>'brand')::integer"
   },
+  "hot": {},
   "hybrid": {},
   "plain": {
     "broad": "SELECT count(*) FROM plain.products WHERE (doc->>'category') = (%s::jsonb->>'category')",

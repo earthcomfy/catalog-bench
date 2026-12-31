@@ -1,11 +1,11 @@
 [
   {
-    "Execution Time": 1.639,
+    "Execution Time": 1.151,
     "Plan": {
       "Actual Loops": 1,
       "Actual Rows": 1,
-      "Actual Startup Time": 1.633,
-      "Actual Total Time": 1.633,
+      "Actual Startup Time": 1.143,
+      "Actual Total Time": 1.144,
       "Alias": "products",
       "Async Capable": false,
       "Local Dirtied Blocks": 0,
@@ -16,6 +16,9 @@
       "Local Written Blocks": 0,
       "Node Type": "ModifyTable",
       "Operation": "Insert",
+      "Output": [
+        "products.id"
+      ],
       "Parallel Aware": false,
       "Plan Rows": 1,
       "Plan Width": 365,
@@ -23,11 +26,11 @@
         {
           "Actual Loops": 1,
           "Actual Rows": 1,
-          "Actual Startup Time": 0.655,
-          "Actual Total Time": 0.655,
+          "Actual Startup Time": 0.012,
+          "Actual Total Time": 0.013,
           "Alias": "source",
           "Async Capable": false,
-          "Index Cond": "(id = '1000001'::bigint)",
+          "Index Cond": "(source.id = '1000001'::bigint)",
           "Index Name": "source_pkey",
           "Local Dirtied Blocks": 0,
           "Local Hit Blocks": 0,
@@ -36,6 +39,10 @@
           "Local Read Blocks": 0,
           "Local Written Blocks": 0,
           "Node Type": "Index Scan",
+          "Output": [
+            "source.id",
+            "source.doc"
+          ],
           "Parallel Aware": false,
           "Parent Relationship": "Outer",
           "Plan Rows": 1,
@@ -43,9 +50,10 @@
           "Relation Name": "source",
           "Rows Removed by Index Recheck": 0,
           "Scan Direction": "Forward",
+          "Schema": "public",
           "Shared Dirtied Blocks": 0,
           "Shared Hit Blocks": 0,
-          "Shared I/O Read Time": 0.569,
+          "Shared I/O Read Time": 0.007,
           "Shared I/O Write Time": 0.0,
           "Shared Read Blocks": 4,
           "Shared Written Blocks": 0,
@@ -61,10 +69,11 @@
         }
       ],
       "Relation Name": "products",
+      "Schema": "gin",
       "Shared Dirtied Blocks": 5,
       "Shared Hit Blocks": 2,
-      "Shared I/O Read Time": 1.1,
-      "Shared I/O Write Time": 0.298,
+      "Shared I/O Read Time": 0.641,
+      "Shared I/O Write Time": 0.315,
       "Shared Read Blocks": 11,
       "Shared Written Blocks": 1,
       "Startup Cost": 0.42,
@@ -95,7 +104,7 @@
       "Temp Read Blocks": 0,
       "Temp Written Blocks": 0
     },
-    "Planning Time": 0.031,
+    "Planning Time": 0.034,
     "Triggers": []
   }
 ]

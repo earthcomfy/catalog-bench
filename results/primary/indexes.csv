@@ -4,8 +4,23 @@ expr,products,category_idx,6987776,CREATE INDEX category_idx ON expr.products US
 expr,products,price_idx,8765440,CREATE INDEX price_idx ON expr.products USING btree ((((doc ->> 'price'::text))::integer))
 expr,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON expr.products USING btree (id)
 expr,products,warranty_idx,7086080,"CREATE INDEX warranty_idx ON expr.products USING btree (((doc ->> 'category'::text)), (((doc #>> '{attrs,warranty,months}'::text[]))::integer))"
+flat,products,brand_idx,7053312,CREATE INDEX brand_idx ON flat.products USING btree (brand)
+flat,products,category_idx,6987776,CREATE INDEX category_idx ON flat.products USING btree (category)
+flat,products,price_idx,8765440,CREATE INDEX price_idx ON flat.products USING btree (price)
+flat,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON flat.products USING btree (id)
+flat,products,warranty_idx,7086080,"CREATE INDEX warranty_idx ON flat.products USING btree (category, months)"
+generated,products,brand_idx,7053312,CREATE INDEX brand_idx ON generated.products USING btree (brand)
+generated,products,category_idx,6987776,CREATE INDEX category_idx ON generated.products USING btree (((doc ->> 'category'::text)))
+generated,products,price_idx,8765440,CREATE INDEX price_idx ON generated.products USING btree ((((doc ->> 'price'::text))::integer))
+generated,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON generated.products USING btree (id)
+generated,products,warranty_idx,7086080,"CREATE INDEX warranty_idx ON generated.products USING btree (((doc ->> 'category'::text)), (((doc #>> '{attrs,warranty,months}'::text[]))::integer))"
 gin,products,document_idx,93880320,CREATE INDEX document_idx ON gin.products USING gin (doc jsonb_path_ops)
 gin,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON gin.products USING btree (id)
+hot,products,brand_idx,7053312,CREATE INDEX brand_idx ON hot.products USING btree (brand)
+hot,products,category_idx,6987776,CREATE INDEX category_idx ON hot.products USING btree (category)
+hot,products,price_idx,8765440,CREATE INDEX price_idx ON hot.products USING btree (price)
+hot,products,products_pkey,22487040,CREATE UNIQUE INDEX products_pkey ON hot.products USING btree (id)
+hot,products,warranty_idx,7086080,"CREATE INDEX warranty_idx ON hot.products USING btree (category, (((attrs #>> '{warranty,months}'::text[]))::integer))"
 hybrid,products,brand_idx,7053312,CREATE INDEX brand_idx ON hybrid.products USING btree (brand)
 hybrid,products,category_idx,6987776,CREATE INDEX category_idx ON hybrid.products USING btree (category)
 hybrid,products,price_idx,8765440,CREATE INDEX price_idx ON hybrid.products USING btree (price)

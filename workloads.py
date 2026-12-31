@@ -8,21 +8,29 @@ import model
 
 READS = ("point", "selective", "broad", "nested", "range")
 WRITES = ("insert", "update", "large_update")
-DOCUMENTS = ("plain", "gin", "expr")
+DOCUMENTS = ("plain", "gin", "expr", "generated")
 FACETS = ("selective", "broad", "nested")
+
+
+def _table(design):
+    if design == "source":
+        return "reference_catalog"
+    if design not in model.DESIGNS:
+        raise ValueError(design)
+    return f"{design}.products"
 
 
 def _filter(design, workload, flip=False):
     """Return FROM ... WHERE ... for both COUNT(*) and exact membership tests."""
-    table = "reference_catalog" if design == "source" else f"{design}.products"
+    table = _table(design)
     if design in DOCUMENTS or design == "source":
-        brand = "(doc->>'brand')::integer"
+        brand = "brand" if design == "generated" else "(doc->>'brand')::integer"
         category = "(doc->>'category')"
         price = "(doc->>'price')::integer"
         months = "(doc#>>'{attrs,warranty,months}')::integer"
     else:
         brand, category, price = "brand", "category", "price"
-        months = "months" if design == "rel" else "(attrs#>>'{warranty,months}')::integer"
+        months = "months" if design in ("rel", "flat") else "(attrs#>>'{warranty,months}')::integer"
 
     containment = (design in ("plain", "gin")) != flip
     if workload in FACETS and containment:
@@ -57,7 +65,7 @@ def sql(design, workload):
     if workload == "insert":
         return model.insert_sql(design)
 
-    if design == "rel":
+    if design in ("rel", "flat", "hot"):
         assignment = "reviews = reviews + 1"
     else:
         column, path = ("attrs", "{reviews}") if design == "hybrid" else ("doc", "{attrs,reviews}")
@@ -70,12 +78,69 @@ def sql(design, workload):
 
 def control_sql(design, workload):
     """Switch between containment and scalar predicates for untimed plans."""
-    if design in DOCUMENTS and workload in FACETS:
+    if design in ("plain", "gin", "expr") and workload in FACETS:
         return "SELECT count(*) " + _filter(design, workload, flip=True)
     return None
 
 
+def projection_sql(d):
+    """Fetch only the listing fields for a single ID."""
+    fields = "id, title, price"
+    if d in DOCUMENTS or d == "source":
+        fields = "id, doc->>'title' AS title, (doc->>'price')::integer AS price"
+    return f"SELECT {fields} FROM {_table(d)} WHERE id = %s::bigint"
+
+
+def _connector(d):
+    """Use the same connector expression and electronics restriction for query and index."""
+    if d == "rel":
+        return "rel.electronics", "connector", ""
+    if d in ("expr", "generated", "source"):
+        return _table(d), "(doc#>>'{attrs,connector}')", "(doc->>'category') = 'electronics'"
+    key = "connector" if d == "flat" else "(attrs->>'connector')"
+    return _table(d), key, "category = 'electronics'"
+
+
+def attribute_sql(d):
+    """Count electronics with a particular connector."""
+    if d in ("plain", "gin"):
+        return (
+            f"SELECT count(*) FROM {_table(d)} WHERE doc @> "
+            "jsonb_build_object('category', 'electronics', "
+            "'attrs', jsonb_build_object('connector', %s::text))"
+        )
+    table, key, predicate = _connector(d)
+    condition = f"{predicate} AND " if predicate else ""
+    return f"SELECT count(*) FROM {table} WHERE {condition}{key} = %s::text"
+
+
+def attribute_index(d):
+    """One additional index for the connector query, unless already covered by GIN."""
+    if d not in model.DESIGNS:
+        raise ValueError(d)
+    if d == "gin":
+        return None
+    if d == "plain":
+        return "CREATE INDEX connector_idx ON plain.products USING gin (doc jsonb_path_ops)"
+    table, key, predicate = _connector(d)
+    where = f" WHERE {predicate}" if predicate else ""
+    return f"CREATE INDEX connector_idx ON {table} ({key}){where}"
+
+
+def stock_sql(d):
+    """Increment stock, a typed field in both hybrid designs."""
+    if d not in model.DESIGNS:
+        raise ValueError(d)
+    assignment = "stock = stock + 1"
+    if d in DOCUMENTS:
+        assignment = (
+            "doc = jsonb_set(doc, '{stock}', to_jsonb((doc->>'stock')::integer + 1), false)"
+        )
+    return f"UPDATE {d}.products SET {assignment} WHERE id = %s::bigint RETURNING id"
+
+
 def traces(conn, n, seed, smoke):
+    """The seed selects probes independently of the seed used to build the catalog."""
     if n < 10000:
         raise ValueError("use at least 10000 rows")
     conn.execute(
@@ -163,13 +228,23 @@ def _result(conn, design, workload, params):
     return count, members
 
 
-def verify_reads(conn, designs, traces):
+def verify_reads(conn, designs, traces, proofs=None):
+    """Compare exact results and optionally retain SHA-256 of each returned text value."""
     result = {d: {} for d in designs}
+    if proofs is not None:
+        proofs.update({d: {task: [] for task in READS} for d in ("source", *result)})
+
+    def checked_result(design, workload, params):
+        count, text = _result(conn, design, workload, params)
+        if proofs is not None:
+            proofs[design][workload].append(hashlib.sha256(text.encode("utf-8")).hexdigest())
+        return count, text
+
     for workload in READS:
         for params in traces[workload]:
-            expected = _result(conn, "source", workload, params)
-            for design in designs:
-                actual = _result(conn, design, workload, params)
+            expected = checked_result("source", workload, params)
+            for design in result:
+                actual = checked_result(design, workload, params)
                 if actual != expected:
                     raise AssertionError(f"{design} {workload} mismatch for {params}")
                 result[design].setdefault(workload, []).append(actual[0])
@@ -195,7 +270,8 @@ def verify_writes(conn, design, workload, params):
             if (i % 64 == 0) != (workload == "large_update"):
                 raise AssertionError(f"wrong size cohort for {i}")
             target["attrs"]["reviews"] += 1
-        if json.loads(observed) != target:
+        # Object key order is irrelevant, but Python equality equates true, 1 and 1.0.
+        if json.dumps(json.loads(observed), sort_keys=True) != json.dumps(target, sort_keys=True):
             raise AssertionError(f"{design} {workload}: document mismatch at {i}")
         digest.update(f"{i}\t{observed}\n".encode())
     return {"checked": len(ids), "sha256": digest.hexdigest()}
